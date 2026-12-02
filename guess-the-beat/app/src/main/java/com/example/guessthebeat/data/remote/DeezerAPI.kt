@@ -231,6 +231,10 @@ class MusicPlayer {
         }
     }
 
+    private var currentPreviewUrl: String? = null
+    private var currentDurationMillis: Long = 15000L
+    private var currentOnSongFinished: (() -> Unit)? = null
+
     // Wyrzucamy Result z podziałem na sukces, brak podglądu audio lub błąd sieci
     suspend fun loadAndPlaySong(
         trackId: Int,
@@ -239,6 +243,8 @@ class MusicPlayer {
         onNetworkError: () -> Unit
     ): Triple<String, String, String>? {
         stop()
+        currentDurationMillis = durationMillis
+        currentOnSongFinished = onSongFinished
         return try {
             val jsonString = withContext(Dispatchers.IO) {
                 URL("https://api.deezer.com/track/$trackId?ts=${System.currentTimeMillis()}").readText()
@@ -250,6 +256,7 @@ class MusicPlayer {
                 return null
             }
 
+            currentPreviewUrl = previewUrl
             val title = jsonObject.getString("title")
             val artist = jsonObject.getJSONObject("artist").getString("name")
             val album = jsonObject.getJSONObject("album")
@@ -264,7 +271,7 @@ class MusicPlayer {
                     handler.postDelayed({
                         if (isPlaying) {
                             pause()
-                            onSongFinished()
+                            currentOnSongFinished?.invoke()
                         }
                     }, durationMillis)
                 }
@@ -285,18 +292,44 @@ class MusicPlayer {
         }
     }
 
-    fun playSnippet(durationMillis: Long) {
+    fun playSnippet(durationMillis: Long, onSongFinished: (() -> Unit)? = null) {
+        val duration = if (durationMillis > 0L) durationMillis else currentDurationMillis
+        if (onSongFinished != null) {
+            currentOnSongFinished = onSongFinished
+        }
         try {
-            if (!isPrepared) return
-            mediaPlayer?.let { player ->
+            if (isPrepared && mediaPlayer != null) {
                 handler.removeCallbacksAndMessages(null)
-                player.seekTo(0)
-                player.start()
-                handler.postDelayed({
-                    if (player.isPlaying) {
-                        player.pause()
+                mediaPlayer?.let { player ->
+                    player.seekTo(0)
+                    player.start()
+                    handler.postDelayed({
+                        if (player.isPlaying) {
+                            player.pause()
+                        }
+                        currentOnSongFinished?.invoke()
+                    }, duration)
+                }
+            } else if (currentPreviewUrl != null) {
+                val url = currentPreviewUrl ?: return
+                mediaPlayer?.release()
+                isPrepared = false
+                val newPlayer = MediaPlayer().apply {
+                    setDataSource(url)
+                    setOnPreparedListener { player ->
+                        isPrepared = true
+                        player.seekTo(0)
+                        player.start()
+                        handler.postDelayed({
+                            if (player.isPlaying) {
+                                player.pause()
+                            }
+                            currentOnSongFinished?.invoke()
+                        }, duration)
                     }
-                }, durationMillis)
+                    prepareAsync()
+                }
+                mediaPlayer = newPlayer
             }
         } catch (e: Exception) {
             Log.e("MusicPlayer", "Błąd odtwarzania próbki: ${e.message}")

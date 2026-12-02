@@ -10,11 +10,26 @@ import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.google.firebase.Timestamp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
 import kotlinx.coroutines.tasks.await
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
+
+private fun utcDayString(daysOffset: Int): String {
+    val cal = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
+        add(Calendar.DAY_OF_YEAR, daysOffset)
+    }
+    val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+        timeZone = TimeZone.getTimeZone("UTC")
+    }
+    return sdf.format(cal.time)
+}
 
 fun Context.findActivity(): Activity? {
     var ctx = this
@@ -25,14 +40,6 @@ fun Context.findActivity(): Activity? {
     return null
 }
 
-data class PlayerStats(
-    val gamesPlayed: Int = 0,
-    val songsGuessed: Int = 0,
-    val songsMissed: Int = 0,
-    val totalPoints: Int = 0,
-    val bestScore: Int = 0
-)
-
 class AuthRepository(
     private val auth: FirebaseAuth = FirebaseAuth.getInstance()
 ) {
@@ -42,6 +49,7 @@ class AuthRepository(
             auth.firebaseAuthSettings.setAppVerificationDisabledForTesting(true)
         }
     }
+
     val currentUserEmail: String?
         get() = auth.currentUser?.email
 
@@ -57,7 +65,11 @@ class AuthRepository(
     }
 
     suspend fun loginWithGoogle(context: Context): Result<Unit> = runCatching {
-        val webClientIdResId = context.resources.getIdentifier("default_web_client_id", "string", context.packageName)
+        val webClientIdResId = context.resources.getIdentifier(
+            "default_web_client_id",
+            "string",
+            context.packageName
+        )
         val webClientId = if (webClientIdResId != 0) {
             context.getString(webClientIdResId)
         } else {
@@ -106,34 +118,157 @@ class AuthRepository(
     }
 }
 
+class UserRepository(
+    private val db: FirebaseFirestore = FirebaseFirestore.getInstance()
+) {
+    private fun userDoc(uid: String) = db.collection("users").document(uid)
+    private fun statsDoc(uid: String) = db.collection("stats").document(uid)
+
+    suspend fun getOrCreateProfile(uid: String, email: String?): UserProfile = runCatching {
+        val cleanEmail = email.orEmpty()
+        val defaultNick = cleanEmail.substringBefore("@").take(16).ifBlank { "Gracz" }
+        val ref = userDoc(uid)
+        val snap = ref.get().await()
+
+        if (snap.exists()) {
+            snap.toObject(UserProfile::class.java)?.copy(
+                uid = uid,
+                email = cleanEmail.ifBlank { snap.getString("email").orEmpty() }
+            ) ?: UserProfile(uid = uid, email = cleanEmail, nickname = defaultNick)
+        } else {
+            val newProfile = UserProfile(
+                uid = uid,
+                email = cleanEmail,
+                nickname = defaultNick,
+                avatarId = "default_beat",
+                createdAt = Timestamp.now()
+            )
+            ref.set(newProfile).await()
+            newProfile
+        }
+    }.getOrElse {
+        UserProfile(uid = uid, email = email.orEmpty(), nickname = "Gracz")
+    }
+
+    suspend fun updateIdentity(uid: String, nickname: String, avatarId: String): Result<Unit> = runCatching {
+        val cleanNick = nickname.trim().take(20).ifBlank { "Gracz" }
+        val shared = mapOf(
+            "uid" to uid,
+            "nickname" to cleanNick,
+            "avatarId" to avatarId
+        )
+        userDoc(uid).set(shared, SetOptions.merge()).await()
+        statsDoc(uid).set(shared, SetOptions.merge()).await()
+    }
+}
+
 class StatsRepository(
     private val db: FirebaseFirestore = FirebaseFirestore.getInstance()
 ) {
-    suspend fun getStats(uid: String): PlayerStats = runCatching {
-        val snapshot = db.collection("users").document(uid).get().await()
-        snapshot.toObject(PlayerStats::class.java) ?: PlayerStats()
-    }.getOrDefault(PlayerStats())
+    private fun userDoc(uid: String) = db.collection("users").document(uid)
+    private fun statsDoc(uid: String) = db.collection("stats").document(uid)
 
-    suspend fun recordGameResult(
-        uid: String,
-        guessedInSession: Int,
-        missedInSession: Int,
-        sessionScore: Int
-    ): PlayerStats {
-        val current = getStats(uid)
-        val updated = PlayerStats(
-            gamesPlayed = current.gamesPlayed + 1,
-            songsGuessed = current.songsGuessed + guessedInSession,
-            songsMissed = current.songsMissed + missedInSession,
-            totalPoints = current.totalPoints + sessionScore,
-            bestScore = maxOf(current.bestScore, sessionScore)
-        )
+    suspend fun getStats(uid: String, fallbackNickname: String = "Gracz", fallbackAvatar: String = "default_beat"): PlayerStats =
         runCatching {
-            db.collection("users")
-                .document(uid)
-                .set(updated, SetOptions.merge())
-                .await()
+            val ref = statsDoc(uid)
+            val snap = ref.get().await()
+
+            if (snap.exists()) {
+                snap.toObject(PlayerStats::class.java)?.copy(
+                    uid = uid,
+                    nickname = snap.getString("nickname")?.ifBlank { null } ?: fallbackNickname,
+                    avatarId = snap.getString("avatarId")?.ifBlank { null } ?: fallbackAvatar
+                ) ?: PlayerStats(uid = uid, nickname = fallbackNickname, avatarId = fallbackAvatar)
+            } else {
+                val initial = PlayerStats(
+                    uid = uid,
+                    nickname = fallbackNickname,
+                    avatarId = fallbackAvatar
+                )
+                ref.set(initial).await()
+                initial
+            }
+        }.getOrDefault(PlayerStats(uid = uid, nickname = fallbackNickname, avatarId = fallbackAvatar))
+
+    suspend fun recordCompletedGame(
+        uid: String,
+        scoreEarned: Int,
+        roundsPlayed: Int,
+        correctGuessesInGame: Int,
+        bestStreakInGame: Int,
+        fastestGuessMs: Long,
+        artistsInGame: List<String>
+    ): PlayerStats {
+        val userSnap = runCatching { userDoc(uid).get().await() }.getOrNull()
+        val nick = userSnap?.getString("nickname")?.ifBlank { null } ?: "Gracz"
+        val avatar = userSnap?.getString("avatarId")?.ifBlank { null } ?: "default_beat"
+
+        val todayStr = utcDayString(0)
+        val yesterdayStr = utcDayString(-1)
+
+        val ref = statsDoc(uid)
+
+        return runCatching {
+            db.runTransaction { tx ->
+                val snap = tx.get(ref)
+                val prev = snap.toObject(PlayerStats::class.java) ?: PlayerStats(
+                    uid = uid,
+                    nickname = nick,
+                    avatarId = avatar
+                )
+
+                val newGamesPlayed = prev.gamesPlayed + 1
+                val cleanScore = scoreEarned.coerceAtLeast(0)
+                val newTotalScore = prev.totalScore + cleanScore
+                val newAverageScore = if (newGamesPlayed > 0) {
+                    newTotalScore.toDouble() / newGamesPlayed
+                } else {
+                    0.0
+                }
+
+                val newDailyStreak = when (prev.lastPlayedDate) {
+                    todayStr -> prev.dailyStreak.coerceAtLeast(1)
+                    yesterdayStr -> prev.dailyStreak + 1
+                    else -> 1
+                }
+
+                val updatedArtists = prev.artistCounts.toMutableMap()
+                artistsInGame.map { it.trim() }.filter { it.isNotEmpty() }.forEach { artist ->
+                    val safeKey = artist.replace(".", "_")
+                    updatedArtists[safeKey] = (updatedArtists[safeKey] ?: 0) + 1
+                }
+                val topArtist = updatedArtists.maxByOrNull { it.value }
+
+                val newFastest = when {
+                    fastestGuessMs <= 0L -> prev.fastestGuess
+                    prev.fastestGuess <= 0L -> fastestGuessMs
+                    else -> minOf(prev.fastestGuess, fastestGuessMs)
+                }
+
+                val updated = prev.copy(
+                    uid = uid,
+                    nickname = snap.getString("nickname")?.ifBlank { null } ?: nick,
+                    avatarId = snap.getString("avatarId")?.ifBlank { null } ?: avatar,
+                    bestScore = maxOf(prev.bestScore, cleanScore),
+                    totalScore = newTotalScore,
+                    averageScore = newAverageScore,
+                    gamesPlayed = newGamesPlayed,
+                    dailyStreak = newDailyStreak,
+                    lastPlayedDate = todayStr,
+                    totalRoundsPlayed = prev.totalRoundsPlayed + roundsPlayed.coerceAtLeast(0),
+                    correctGuesses = prev.correctGuesses + correctGuessesInGame.coerceAtLeast(0),
+                    bestCorrectStreak = maxOf(prev.bestCorrectStreak, bestStreakInGame),
+                    fastestGuess = newFastest,
+                    artistCounts = updatedArtists,
+                    favoriteArtist = topArtist?.key.orEmpty(),
+                    favoriteArtistCount = topArtist?.value ?: 0
+                )
+
+                tx.set(ref, updated, SetOptions.merge())
+                updated
+            }.await()
+        }.getOrElse {
+            getStats(uid, nick, avatar)
         }
-        return updated
     }
 }

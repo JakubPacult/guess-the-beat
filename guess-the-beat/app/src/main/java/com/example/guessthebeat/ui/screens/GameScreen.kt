@@ -14,9 +14,15 @@ import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -89,17 +95,52 @@ fun GameScreen(
         else if (!viewModel.isSongLoaded) {
             val coverUrl = viewModel.selectedPlaylist?.imageUrl ?: ""
             if (coverUrl.isNotEmpty()) {
-                Card(
-                    modifier = Modifier.size(150.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                Box(
+                    modifier = Modifier.size(150.dp)
                 ) {
-                    AsyncImage(
-                        model = coverUrl,
-                        contentDescription = "Okładka",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
+                    Card(
+                        modifier = Modifier.fillMaxSize(),
+                        shape = RoundedCornerShape(16.dp),
+                        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+                    ) {
+                        AsyncImage(
+                            model = coverUrl,
+                            contentDescription = "Okładka",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+
+                    val favoritesManager = remember { FavoritesManager(context) }
+                    val currentPlaylist = viewModel.selectedPlaylist
+                    var isFav by remember(currentPlaylist) {
+                        mutableStateOf(currentPlaylist != null && favoritesManager.isFavorite(currentPlaylist.id))
+                    }
+
+                    IconButton(
+                        onClick = {
+                            if (currentPlaylist != null) {
+                                favoritesManager.toggleFavorite(currentPlaylist)
+                                isFav = favoritesManager.isFavorite(currentPlaylist.id)
+                                viewModel.loadFavoritePlaylists(context)
+                            }
+                        },
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(6.dp)
+                            .size(36.dp)
+                            .background(
+                                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
+                                shape = CircleShape
+                            )
+                    ) {
+                        Icon(
+                            imageVector = if (isFav) Icons.Default.Star else Icons.Default.StarBorder,
+                            contentDescription = "Ulubione",
+                            tint = if (isFav) Color(0xFFFFD700) else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -195,8 +236,8 @@ fun GameScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(text = "Dostępny czas odsłuchu:", style = MaterialTheme.typography.bodySmall)
-                        Text(text = currentSecondsText, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+                        Text(text = "Dostępny czas odsłuchu:", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
+                        Text(text = currentSecondsText, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.secondary)
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     LinearProgressIndicator(
@@ -205,7 +246,7 @@ fun GameScreen(
                             .fillMaxWidth()
                             .height(8.dp)
                             .clip(RoundedCornerShape(4.dp)),
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.secondary,
                         trackColor = MaterialTheme.colorScheme.surfaceVariant,
                     )
                 }
@@ -235,6 +276,7 @@ fun GameScreen(
                         text = viewModel.correctTitle,
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.secondary,
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(2.dp))
@@ -251,23 +293,14 @@ fun GameScreen(
             // --- 3 STANOWY PRZYCISK PLAY / PAUSE / REFRESH ---
             val playButtonIcon = when {
                 viewModel.isPlaying -> Icons.Default.Pause
-                viewModel.isRoundOver -> Icons.Default.Refresh
+                viewModel.hasFinishedSnippet -> Icons.Default.Refresh
                 else -> Icons.Default.PlayArrow
             }
 
             if (!viewModel.isRoundOver) {
                 Button(
                     onClick = {
-                        if (viewModel.isPlaying) {
-                            musicPlayer.pause()
-                            viewModel.isPlaying = false
-                        } else if (viewModel.isRoundOver) {
-                            musicPlayer.playSnippet(15000L)
-                            viewModel.isPlaying = true
-                        } else {
-                            musicPlayer.playSnippet(viewModel.getCurrentSnippetDuration())
-                            viewModel.isPlaying = true
-                        }
+                        viewModel.togglePlayPause(musicPlayer)
                     },
                     modifier = Modifier.size(140.dp),
                     shape = CircleShape,
@@ -275,7 +308,7 @@ fun GameScreen(
                 ) {
                     Icon(
                         imageVector = playButtonIcon,
-                        contentDescription = "Odtwórz próbkę",
+                        contentDescription = "Odtwórz / Pauza / Powtórz",
                         modifier = Modifier.size(80.dp)
                     )
                 }

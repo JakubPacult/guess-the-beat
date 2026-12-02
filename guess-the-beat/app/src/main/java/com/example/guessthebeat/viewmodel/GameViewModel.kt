@@ -32,6 +32,7 @@ class GameViewModel : ViewModel() {
     var isSongLoaded by mutableStateOf(false)
         private set
     var isPlaying by mutableStateOf(false)
+    var hasFinishedSnippet by mutableStateOf(false)
     var isLoadingSong by mutableStateOf(false)
         private set
     var correctArtist by mutableStateOf("")
@@ -64,8 +65,19 @@ class GameViewModel : ViewModel() {
     val chartPlaylists = mutableStateListOf<ChartItem>()
     val chartArtists = mutableStateListOf<ChartItem>()
     val chartAlbums = mutableStateListOf<ChartItem>()
+    val favoritePlaylists = mutableStateListOf<DeezerPlaylist>()
     var isChartsLoading by mutableStateOf(false)
         private set
+
+    fun loadFavoritePlaylists(context: android.content.Context) {
+        val manager = FavoritesManager(context)
+        favoritePlaylists.clear()
+        favoritePlaylists.addAll(manager.getFavoritePlaylists().take(6))
+    }
+
+    fun selectFavoritePlaylist(playlist: DeezerPlaylist) {
+        selectedPlaylist = playlist
+    }
 
     val availablePlaylists = listOf(
         DeezerPlaylist(5123717724, "Hity lat 2000+", "Największe przeboje XXI wieku"),
@@ -127,6 +139,21 @@ class GameViewModel : ViewModel() {
 
     val maxScore = 25000
 
+    private val statsRepository = StatsRepository()
+    private val authRepository = AuthRepository()
+
+    private var sessionRoundsPlayed = 0
+    private var sessionCorrectGuesses = 0
+    private var currentSessionCorrectStreak = 0
+    private var bestSessionCorrectStreak = 0
+    private var roundStartTimeMs = 0L
+    private var fastestSessionGuessMs = 0L
+    private val sessionArtists = mutableListOf<String>()
+    private var hasRecordedCurrentSession = false
+
+    var latestPlayerStats by mutableStateOf<PlayerStats?>(null)
+        private set
+
     fun getCurrentSnippetDuration(): Long {
         val attemptIndex = 6 - attemptsLeft
         return if (attemptIndex in attemptDurations.indices) {
@@ -180,7 +207,7 @@ class GameViewModel : ViewModel() {
                 handleNetworkError(musicPlayer)
             } else {
                 searchResults.clear()
-                searchResults.addAll(results)
+                searchResults.addAll(results.take(5))
             }
             isSearching = false
         }
@@ -214,6 +241,39 @@ class GameViewModel : ViewModel() {
         gameTrackIds = emptyList()
     }
 
+    fun quickGame(musicPlayer: MusicPlayer) {
+        if (isLoadingSong) return
+        isLoadingSong = true
+        viewModelScope.launch {
+            val largePoolQueries = listOf(
+                "top", "hits", "popular", "best", "rock", "pop", "rap", "hip hop",
+                "dance", "electro", "party", "workout", "chill", "90s", "2000s",
+                "2010s", "2024", "2025", "metal", "jazz", "soul", "latin", "indie",
+                "alternative", "country", "k-pop", "r&b", "funk", "disco"
+            )
+            val randomQuery = largePoolQueries.random()
+            val results = musicPlayer.searchPlaylists(randomQuery)
+
+            if (!results.isNullOrEmpty()) {
+                val randomPlaylist = results.random()
+                selectedPlaylist = randomPlaylist
+                loadPlaylistAndPlay(musicPlayer)
+            } else {
+                val charts = musicPlayer.fetchChartPlaylists()
+                if (charts.isNotEmpty()) {
+                    val randomChart = charts.random()
+                    selectedPlaylist = DeezerPlaylist(randomChart.id, randomChart.title, "Szybka gra", randomChart.imageUrl)
+                    loadPlaylistAndPlay(musicPlayer)
+                } else {
+                    val fallback = availablePlaylists.random()
+                    selectedPlaylist = fallback
+                    loadPlaylistAndPlay(musicPlayer)
+                }
+            }
+            isLoadingSong = false
+        }
+    }
+
     fun loadPlaylistAndPlay(musicPlayer: MusicPlayer) {
         val playlist = selectedPlaylist ?: return
         if (isLoadingSong) return
@@ -235,6 +295,14 @@ class GameViewModel : ViewModel() {
             showSuggestions = false
             playlistTrackIds = emptyList()
             gameTrackIds = emptyList()
+            sessionRoundsPlayed = 0
+            sessionCorrectGuesses = 0
+            currentSessionCorrectStreak = 0
+            bestSessionCorrectStreak = 0
+            roundStartTimeMs = 0L
+            fastestSessionGuessMs = 0L
+            sessionArtists.clear()
+            hasRecordedCurrentSession = false
 
             val timeoutJob = launch {
                 delay(6000L)
@@ -284,9 +352,28 @@ class GameViewModel : ViewModel() {
         if (currentRound >= totalRounds) {
             isGameSessionFinished = true
             musicPlayer.stop()
+            persistFinishedGameStats()
         } else {
             currentRound++
             playRandomSong(musicPlayer)
+        }
+    }
+
+    private fun persistFinishedGameStats() {
+        if (hasRecordedCurrentSession) return
+        val uid = authRepository.currentUserId ?: return
+        hasRecordedCurrentSession = true
+
+        viewModelScope.launch {
+            latestPlayerStats = statsRepository.recordCompletedGame(
+                uid = uid,
+                scoreEarned = score,
+                roundsPlayed = sessionRoundsPlayed,
+                correctGuessesInGame = sessionCorrectGuesses,
+                bestStreakInGame = bestSessionCorrectStreak,
+                fastestGuessMs = fastestSessionGuessMs,
+                artistsInGame = sessionArtists.toList()
+            )
         }
     }
 
@@ -308,6 +395,7 @@ class GameViewModel : ViewModel() {
         totalScore = 0
         isRoundOver = false
         isAnswerCorrect = false
+        hasFinishedSnippet = false
         userGuess = ""
         attemptsLeft = 6
         incorrectGuesses.clear()
@@ -323,6 +411,7 @@ class GameViewModel : ViewModel() {
                 durationMillis = duration,
                 onSongFinished = {
                     isPlaying = false
+                    hasFinishedSnippet = true
                     message = "Próbka zakończona. Wpisz tytuł!"
                 },
                 onNetworkError = {
@@ -338,7 +427,13 @@ class GameViewModel : ViewModel() {
                 correctCoverUrl = result.third
                 isSongLoaded = true
                 isPlaying = true
+                hasFinishedSnippet = false
                 message = "Zgadnij tytuł (Próba 1: 0.2s)!"
+                sessionRoundsPlayed += 1
+                roundStartTimeMs = System.currentTimeMillis()
+                if (correctArtist.isNotBlank()) {
+                    sessionArtists.add(correctArtist)
+                }
             } else {
                 val availableReplacements = playlistTrackIds.filter { it !in gameTrackIds && it != currentTrackId }
                 if (availableReplacements.isNotEmpty()) {
@@ -368,10 +463,20 @@ class GameViewModel : ViewModel() {
             val attemptIndex = 6 - attemptsLeft
             val earnedPoints = if (attemptIndex in attemptScores.indices) attemptScores[attemptIndex] else 0
 
+            sessionCorrectGuesses += 1
+            currentSessionCorrectStreak += 1
+            bestSessionCorrectStreak = maxOf(bestSessionCorrectStreak, currentSessionCorrectStreak)
+
+            if (roundStartTimeMs > 0L) {
+                val elapsed = (System.currentTimeMillis() - roundStartTimeMs).coerceAtLeast(1L)
+                fastestSessionGuessMs = if (fastestSessionGuessMs == 0L) elapsed else minOf(fastestSessionGuessMs, elapsed)
+            }
+
             score += earnedPoints
             isAnswerCorrect = true
             isRoundOver = true
             isPlaying = false
+            hasFinishedSnippet = false
             musicPlayer.stop()
             message = "🎉 Brawo! Poprawna odpowiedź (+${earnedPoints} pkt)."
         } else {
@@ -383,14 +488,22 @@ class GameViewModel : ViewModel() {
             userGuess = ""
 
             if (attemptsLeft > 0) {
+                currentSessionCorrectStreak = 0
                 val nextDuration = getCurrentSnippetDuration()
-                musicPlayer.playSnippet(nextDuration)
+                hasFinishedSnippet = false
+                isPlaying = true
+                musicPlayer.playSnippet(nextDuration, onSongFinished = {
+                    isPlaying = false
+                    hasFinishedSnippet = true
+                    message = "Próbka zakończona. Wpisz tytuł!"
+                })
                 val secondsText = if (nextDuration < 1000) "${nextDuration}ms" else "${nextDuration / 1000}s"
                 message = "❌ Błędnie! Odsłuch (${secondsText}). Pozostało prób: $attemptsLeft"
             } else {
                 isAnswerCorrect = false
                 isRoundOver = true
                 isPlaying = false
+                hasFinishedSnippet = false
                 musicPlayer.stop()
                 message = "Koniec prób! 0 punktów. Prawidłowy tytuł to: $correctTitle\n$correctArtist."
             }
@@ -399,9 +512,20 @@ class GameViewModel : ViewModel() {
 
     fun togglePlayPause(musicPlayer: MusicPlayer) {
         if (isRoundOver || isLoadingSong) return
-        val currentDuration = getCurrentSnippetDuration()
-        musicPlayer.playSnippet(currentDuration)
-        message = "Odtwarzanie próbki..."
+        if (isPlaying) {
+            musicPlayer.pause()
+            isPlaying = false
+        } else {
+            val currentDuration = getCurrentSnippetDuration()
+            hasFinishedSnippet = false
+            isPlaying = true
+            musicPlayer.playSnippet(currentDuration, onSongFinished = {
+                isPlaying = false
+                hasFinishedSnippet = true
+                message = "Próbka zakończona. Wpisz tytuł!"
+            })
+            message = "Odtwarzanie próbki..."
+        }
     }
 
     fun skipSong(musicPlayer: MusicPlayer) {
@@ -410,6 +534,7 @@ class GameViewModel : ViewModel() {
         musicPlayer.stop()
         isRoundOver = true
         isPlaying = false
+        hasFinishedSnippet = false
         attemptsLeft = 0
         isAnswerCorrect = false
         message = "⏭️ Koniec prób. Prawidłowy tytuł to: $correctTitle - $correctArtist."
@@ -422,8 +547,13 @@ class GameViewModel : ViewModel() {
             attemptsLeft -= 1
             val nextDuration = getCurrentSnippetDuration()
 
-            musicPlayer.playSnippet(nextDuration)
+            hasFinishedSnippet = false
             isPlaying = true
+            musicPlayer.playSnippet(nextDuration, onSongFinished = {
+                isPlaying = false
+                hasFinishedSnippet = true
+                message = "Próbka zakończona. Wpisz tytuł!"
+            })
             val secondsText = if (nextDuration < 1000) "${nextDuration}ms" else "${nextDuration / 1000}s"
             message = "⏭️ Pominięto próbę. Nowy czas odsłuchu: ${secondsText}. Pozostało prób: $attemptsLeft"
         } else {

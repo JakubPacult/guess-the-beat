@@ -1,28 +1,41 @@
 package com.example.guessthebeat
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import java.io.File
 
 @Composable
 fun BottomNavBar(
     viewModel: GameViewModel,
     musicPlayer: MusicPlayer
 ) {
+    val context = LocalContext.current
+    val authRepository = remember { AuthRepository() }
     val currentScreen = viewModel.currentScreen
     val baseBg = MaterialTheme.colorScheme.background
+
+    val isLoggedIn = authRepository.currentUserId != null
+    val navTitle = if (isLoggedIn) "Profil" else "Logowanie"
+    val localAvatarFile = remember(isLoggedIn) { File(context.filesDir, "profile_avatar.jpg") }
 
     val navGradient = Brush.verticalGradient(
         0.0f to Color.Transparent,
@@ -55,10 +68,11 @@ fun BottomNavBar(
                 }
             )
 
-            // Przycisk Logowania
+            // Przycisk Logowania / Profilu
             NavItemBox(
-                title = "Logowanie",
-                icon = Icons.Default.Person,
+                title = navTitle,
+                icon = if (isLoggedIn && localAvatarFile.exists()) null else Icons.Default.Person,
+                avatarFile = if (isLoggedIn && localAvatarFile.exists()) localAvatarFile else null,
                 isSelected = currentScreen == "login",
                 modifier = Modifier.weight(1f),
                 onClick = {
@@ -99,7 +113,8 @@ fun BottomNavBar(
 @Composable
 private fun NavItemBox(
     title: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
+    avatarFile: File? = null,
     isSelected: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
@@ -123,12 +138,27 @@ private fun NavItemBox(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = title,
-            modifier = Modifier.size(30.dp),
-            tint = iconTint
-        )
+        if (avatarFile != null && avatarFile.exists()) {
+            Surface(
+                shape = CircleShape,
+                modifier = Modifier.size(30.dp),
+                border = if (isSelected) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null
+            ) {
+                AsyncImage(
+                    model = avatarFile,
+                    contentDescription = title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        } else if (icon != null) {
+            Icon(
+                imageVector = icon,
+                contentDescription = title,
+                modifier = Modifier.size(30.dp),
+                tint = iconTint
+            )
+        }
 
         Spacer(modifier = Modifier.height(4.dp))
 
