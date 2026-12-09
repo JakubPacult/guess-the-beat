@@ -314,7 +314,7 @@ class GameViewModel : ViewModel() {
 
             try {
                 val ids = when {
-                    playlist.description.contains("Artysta", ignoreCase = true) -> musicPlayer.loadArtistTracks(playlist.id)
+                    playlist.description.contains("Artysta", ignoreCase = true) -> musicPlayer.loadArtistTracks(playlist.id, playlist.name)
                     playlist.description.contains("Album", ignoreCase = true) -> musicPlayer.loadAlbumTracks(playlist.id)
                     else -> musicPlayer.loadPlaylist(playlist.id)
                 }

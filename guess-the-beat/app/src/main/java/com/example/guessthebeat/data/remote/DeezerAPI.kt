@@ -198,7 +198,7 @@ class MusicPlayer {
         }
     }
 
-    suspend fun loadArtistTracks(artistId: Long): List<Int>? {
+    suspend fun loadArtistTracks(artistId: Long, artistName: String = ""): List<Int>? {
         return withContext(Dispatchers.IO) {
             try {
                 val jsonString = URL("https://api.deezer.com/artist/$artistId/top?limit=50").readText()
@@ -210,9 +210,16 @@ class MusicPlayer {
                     val id = trackObj.optInt("id", 0)
                     val trackArtistObj = trackObj.optJSONObject("artist")
                     val trackArtistId = trackArtistObj?.optLong("id", 0L) ?: 0L
+                    val trackArtistName = trackArtistObj?.optString("name", "") ?: ""
 
-                    // Filtrujemy utwory, upewniając się, że należą bezpośrednio do tego artysty
-                    if (id != 0 && (trackArtistId == 0L || trackArtistId == artistId)) {
+                    val matchesId = (trackArtistId == 0L || trackArtistId == artistId)
+                    val matchesName = artistName.isBlank() ||
+                            trackArtistName.equals(artistName, ignoreCase = true) ||
+                            trackArtistName.contains(artistName, ignoreCase = true) ||
+                            artistName.contains(trackArtistName, ignoreCase = true)
+
+                    // Ścisłe filtrowanie: utwór musi należeć do tego artysty i pasować nazwą
+                    if (id != 0 && matchesId && matchesName) {
                         trackIds.add(id)
                     }
                 }
