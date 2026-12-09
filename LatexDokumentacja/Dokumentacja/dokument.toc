@@ -29,6 +29,6 @@
 \contentsline {section}{\numberline {5}Testowanie}{41}{section.5}%
 \contentsline {section}{\numberline {6}Podręcznik użytkownika}{42}{section.6}%
 \contentsline {section}{Literatura}{43}{section.6}%
-\contentsline {section}{Spis rysunków}{43}{section.6}%
-\contentsline {section}{Spis tabel}{44}{section.6}%
-\contentsline {section}{Spis listingów}{45}{section.6}%
+\contentsline {section}{Spis rysunków}{44}{section*.2}%
+\contentsline {section}{Spis tabel}{45}{section*.2}%
+\contentsline {section}{Spis listingów}{46}{section*.2}%
