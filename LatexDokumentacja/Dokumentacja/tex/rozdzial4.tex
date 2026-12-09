@@ -453,6 +453,13 @@ class FlipDetector(
 \end{lstlisting}
 
 \hspace{0.60cm}Moduł \texttt{FlipDetector} przedstawiony na Listingu~\ref{lst:flip_detector} rejestruje nasłuchiwanie akcelerometru z częstotliwością \texttt{SENSOR\_DELAY\_UI}. W metodzie \texttt{onSensorChanged} analizowana jest wartość składowej $Z$ wektora przyspieszenia ziemskiego: spadek poniżej wartości $-4,0\text{ m/s}^2$ przy jednoczesnym zachowaniu minimum jednosekundowego odstępu czasowego (\texttt{1000L}) wywołuje funkcję \texttt{onPhoneFlipped()}, powodując pominięcie bieżącego etapu zgadywania. Zastosowanie histerezy (odblokowanie flagi \texttt{isFaceDown} dopiero po powrocie osi $Z$ powyżej $+3,0\text{ m/s}^2$) zapobiega drganiom odczytów.
+\begin{figure}[!htb]
+	\begin{center}
+		 \includegraphics[width=6cm]{rys/biometria_prompt.jpg}
+		\caption{Systemowe okno uwierzytelniania biometrycznego wywołane przez klasę BiometricAuthManager}
+		\label{rys:biometria_prompt}
+	\end{center}
+\end{figure}
 
 \subsection{Implementacja menu głównego i ekranu logowania}
 
@@ -661,6 +668,13 @@ fun MainMenuScreen(
 \end{lstlisting}
 
 \hspace{0.60cm}Implementacja przedstawiona na Listingu~\ref{lst:main_menu_screen} wykorzystuje pole tekstowe \texttt{OutlinedTextField} z dynamiczną ikoną czyszczenia wpisanej frazy (\texttt{trailingIcon}). Poniżej komponentu wyszukiwarki system sprawdza zawartość listy \texttt{searchResults} – jeżeli użytkownik nie wykonał jeszcze własnego zapytania, wyświetlane są domyślne kategorie zdefiniowane w \texttt{availablePlaylists}, a kliknięcie dowolnej karty (\texttt{Card}) natychmiast inicjuje rozgrywkę dla wybranej listy.
+\begin{figure}[!htb]
+	\begin{center}
+		\includegraphics[width=6cm]{rys/ekran_logowania.jpg}
+		\caption{Widok ekranu konta gracza (LoginScreen) z opcjami logowania Firebase, Google i biometrią}
+		\label{rys:ekran_logowania}
+	\end{center}
+\end{figure}
 
 \subsection{Implementacja warstwy sieciowej i audio (DeezerAPI.kt)}
 
@@ -887,6 +901,13 @@ if (viewModel.showSuggestions && viewModel.songSuggestions.isNotEmpty()) {
 \end{lstlisting}
 
 \hspace{0.60cm}Fragment przedstawiony na Listingu~\ref{lst:game_screen_real} wizualizuje postęp zużytych prób za pomocą paska \texttt{LinearProgressIndicator}, którego wypełnienie rośnie proporcjonalnie od $1/6$ do $6/6$ wraz z kolejnymi etapami odsłuchu. Poniżej renderowana jest karta podpowiedzi pobieranych na żywo z API Deezer – zastosowanie przewijanej kolumny o maksymalnej wysokości $180\text{ dp}$ sprawia, że lista sugestii pozostaje czytelna i dostępna do kliknięcia nawet przy otwartej klawiaturze ekranowej smartfona.
+\begin{figure}[!htb]
+	\begin{center}
+		\includegraphics[width=6cm]{rys/dialog_wyjscia.jpg}
+		\caption{Okno dialogowe potwierdzenia przerwania aktywnej rozgrywki}
+		\label{rys:dialog_wyjscia}
+	\end{center}
+\end{figure}
 
 \subsection{Przebieg zmian i rozwoju aplikacji w ostatnich tygodniach}
 
