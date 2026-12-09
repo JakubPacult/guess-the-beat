@@ -26,8 +26,11 @@
 \contentsline {subsection}{\numberline {4.8}Implementacja logiki rozgrywki i punktacji (GameViewModel.kt)}{39}{subsection.4.8}%
 \contentsline {subsection}{\numberline {4.9}Implementacja interfejsu rozgrywki (GameScreen.kt)}{42}{subsection.4.9}%
 \contentsline {subsection}{\numberline {4.10}Przebieg zmian i rozwoju aplikacji w ostatnich tygodniach}{43}{subsection.4.10}%
-\contentsline {section}{\numberline {5}Podręcznik użytkownika}{45}{section.5}%
-\contentsline {section}{Literatura}{46}{section.5}%
-\contentsline {section}{Spis rysunków}{47}{section*.9}%
-\contentsline {section}{Spis tabel}{48}{section*.9}%
-\contentsline {section}{Spis listingów}{49}{section*.9}%
+\contentsline {subsection}{\numberline {4.11}Implementacja paska nawigacji oraz zabezpieczenia przed utratą postępu}{44}{subsection.4.11}%
+\contentsline {subsection}{\numberline {4.12}Zarządzanie cyklem życia sensora oraz obsługa wyjątków sieciowych}{46}{subsection.4.12}%
+\contentsline {subsection}{\numberline {4.13}Konfiguracja manifestu aplikacji oraz środowiska budowania Gradle}{47}{subsection.4.13}%
+\contentsline {section}{\numberline {5}Podręcznik użytkownika}{49}{section.5}%
+\contentsline {section}{Literatura}{50}{section.5}%
+\contentsline {section}{Spis rysunków}{51}{section*.9}%
+\contentsline {section}{Spis tabel}{52}{section*.9}%
+\contentsline {section}{Spis listingów}{53}{section*.9}%

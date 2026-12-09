@@ -918,3 +918,127 @@ if (viewModel.showSuggestions && viewModel.songSuggestions.isNotEmpty()) {
     \item \textbf{Rozbudowa katalogu muzycznego o listy przebojów (\textit{Charts}) i system punktacji malejącej:} Rozszerzono integrację z Deezer API o automatyczne pobieranie topowych playlist, artystów i albumów, a także wdrożono gradację punktów ($5000$–$500$ pkt) premiującą jak najszybsze rozpoznanie utworu.
     \item \textbf{Uporządkowanie struktury pakietów i nawigacji:} Podzielono kod na warstwy funkcjonalne (\texttt{data/firebase}, \texttt{data/remote}, \texttt{sensors}, \texttt{ui/screens}, \texttt{ui/components}, \texttt{viewmodel}), wdrożono ciemny motyw z neonowymi akcentami (\texttt{NeonBlue}) oraz dodano okno potwierdzenia wyjścia chroniące przed przypadkowym przerwaniem gry.
 \end{enumerate}
+\subsection{Implementacja paska nawigacji oraz zabezpieczenia przed utratą postępu}
+
+\hspace{0.60cm}Dolny pasek nawigacyjny zaimplementowany w pliku \texttt{BottomNavBar.kt} wykorzystuje gradientowe tło (\texttt{Brush.verticalGradient}) dopasowujące się dynamicznie do koloru tła motywu aplikacji oraz wcięć systemowych paska nawigacyjnego (\texttt{navigationBarsPadding()}). Aby zapobiec przypadkowemu przerwaniu aktywnej rozgrywki poprzez kliknięcie ikony menu głównego lub panelu logowania, każde przejście przechodzi przez metodę \texttt{viewModel.requestExit(destination)}. Jeżeli gracz ma wybraną playlistę i sesja nie dobiegła jeszcze końca, ustawiana jest flaga \texttt{showExitConfirmation = true}, co wywołuje systemowe okno dialogowe \texttt{AlertDialog} z prośbą o potwierdzenie decyzji.
+
+\begin{lstlisting}[language=Kotlin, caption={Implementacja paska nawigacji oraz dialogu potwierdzenia wyjścia z gry w pliku BottomNavBar.kt}, label={lst:bottom_nav_bar}]
+@Composable
+fun BottomNavBar(
+    viewModel: GameViewModel,
+    musicPlayer: MusicPlayer
+) {
+    val currentScreen = viewModel.currentScreen
+    val baseBg = MaterialTheme.colorScheme.background
+
+    val navGradient = Brush.verticalGradient(
+        0.0f to Color.Transparent,
+        0.35f to baseBg.copy(alpha = 0.65f),
+        0.75f to baseBg.copy(alpha = 0.92f),
+        1.0f to baseBg
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(navGradient)
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp)
+            .padding(top = 8.dp, bottom = 16.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(32.dp),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            NavItemBox(
+                title = "Menu główne",
+                icon = Icons.Default.Home,
+                isSelected = currentScreen == "menu" && viewModel.selectedPlaylist == null,
+                modifier = Modifier.weight(1f),
+                onClick = { viewModel.requestExit("menu") }
+            )
+            NavItemBox(
+                title = "Logowanie",
+                icon = Icons.Default.Person,
+                isSelected = currentScreen == "login",
+                modifier = Modifier.weight(1f),
+                onClick = { viewModel.requestExit("login") }
+            )
+        }
+    }
+
+    if (viewModel.showExitConfirmation) {
+        AlertDialog(
+            onDismissRequest = { viewModel.dismissExit() },
+            title = { Text(text = "Przerwać rozgrywkę?") },
+            text = { Text(text = "Czy na pewno chcesz opuścić grę? Trwająca sesja zostanie utracona.") },
+            confirmButton = {
+                TextButton(onClick = { viewModel.confirmExit(musicPlayer) }) {
+                    Text("Tak, opuść", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.dismissExit() }) {
+                    Text("Anuluj")
+                }
+            }
+        )
+    }
+}
+\end{lstlisting}
+
+\hspace{0.60cm}Przedstawiony na Listingu~\ref{lst:bottom_nav_bar} komponent \texttt{NavItemBox} dynamicznie zmienia kolor ikony i etykiety tekstowej (\texttt{MaterialTheme.colorScheme.primary}) w zależności od aktualnie aktywnej zakładki, zapewniając czytelną informację zwrotną o miejscu przebywania użytkownika w strukturze aplikacji.
+
+\subsection{Zarządzanie cyklem życia sensora oraz obsługa wyjątków sieciowych}
+
+\hspace{0.60cm}W celu optymalizacji zużycia energii oraz uniknięcia wycieków pamięci, nasłuchiwanie akcelerometru w pliku \texttt{GameScreen.kt} zostało powiązane z cyklem życia widoku kompozycyjnego za pomocą bloku \texttt{DisposableEffect(Unit)}. Instancja klasy \texttt{FlipDetector} jest rejestrowana wyłącznie w momencie wejścia na ekran rozgrywki, a w bloku \texttt{onDispose} następuje jej natychmiastowe wyrejestrowanie z usługi \texttt{SensorManager}.
+
+\begin{lstlisting}[language=Kotlin, caption={Rejestracja i zwalnianie zasobów czujnika obrotu w pliku GameScreen.kt}, label={lst:disposable_sensor}]
+DisposableEffect(Unit) {
+    val sensorManager = context.getSystemService(Context.SENSOR_SERVICE) as SensorManager
+    val flipDetector = FlipDetector(sensorManager) {
+        if (viewModel.isSongLoaded && !viewModel.isRoundOver) {
+            viewModel.skipCurrentAttempt(musicPlayer)
+        }
+    }
+
+    onDispose {
+        flipDetector.unregister(sensorManager)
+    }
+}
+\end{lstlisting}
+
+\hspace{0.60cm}Równolegle w klasach \texttt{MusicPlayer} oraz \texttt{GameViewModel} zaimplementowano dwupoziomową obsługę błędów komunikacji z zewnętrznym interfejsem Deezer API. Każde zapytanie HTTP wykonywane w kontekście \texttt{Dispatchers.IO} jest zabezpieczone blokiem \texttt{try-catch}: w przypadku utraty połączenia z siecią wywoływane jest wywołanie zwrotne \texttt{onNetworkError}, które w \texttt{GameViewModel} uruchamia metodę \texttt{handleNetworkError(musicPlayer)}, zatrzymującą odtwarzacz, czyszczącą stan bieżącej playlisty i przywracającą gracza do menu głównego z komunikatem ostrzegawczym.
+
+\subsection{Konfiguracja manifestu aplikacji oraz środowiska budowania Gradle}
+
+\hspace{0.60cm}Konfiguracja projektu w pliku \texttt{app/build.gradle.kts} opiera się na systemie zarządzania zależnościami Gradle Kotlin DSL oraz katalogu wersji (\texttt{libs.versions.toml}). Aplikacja została skompilowana dla platformy Android API 37 (\texttt{compileSdk = 37}, \texttt{targetSdk = 37}) przy zachowaniu wstecznej kompatybilności od wersji Android 7.0 (\texttt{minSdk = 24}) oraz standardu języka Java 11. W wersji wydaniowej (\texttt{release}) włączono optymalizację kodu obejmującą pakiety \texttt{androidx.**}, \texttt{kotlin.**} oraz \texttt{kotlinx.**}.
+
+\begin{lstlisting}[language=XML, caption={Deklaracja uprawnień oraz konfiguracja głównej aktywności w pliku AndroidManifest.xml}, label={lst:android_manifest}]
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.GuessTheBeat">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/Theme.GuessTheBeat"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+\end{lstlisting}
+
+\hspace{0.60cm}Zastosowany w pliku \texttt{AndroidManifest.xml} (Listing~\ref{lst:android_manifest}) atrybut \texttt{android:windowSoftInputMode="adjustResize"} wymusza automatyczne przeskalowanie obszaru roboczego aktywności \texttt{MainActivity} po wysunięciu klawiatury ekranowej, dzięki czemu pole tekstowe wyszukiwarki odpowiedzi oraz lista podpowiedzi utworów pozostają w pełni widoczne podczas pisania.
