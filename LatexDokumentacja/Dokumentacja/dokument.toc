@@ -28,6 +28,6 @@
 \contentsline {subsection}{\numberline {4.10}Przebieg zmian i rozwoju aplikacji w ostatnich tygodniach}{43}{subsection.4.10}%
 \contentsline {section}{\numberline {5}Podręcznik użytkownika}{45}{section.5}%
 \contentsline {section}{Literatura}{46}{section.5}%
-\contentsline {section}{Spis rysunków}{46}{section.5}%
-\contentsline {section}{Spis tabel}{47}{section.5}%
-\contentsline {section}{Spis listingów}{48}{section.5}%
+\contentsline {section}{Spis rysunków}{47}{section*.9}%
+\contentsline {section}{Spis tabel}{48}{section*.9}%
+\contentsline {section}{Spis listingów}{49}{section*.9}%
