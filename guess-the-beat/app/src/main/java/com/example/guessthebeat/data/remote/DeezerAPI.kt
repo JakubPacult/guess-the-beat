@@ -203,12 +203,18 @@ class MusicPlayer {
             try {
                 val jsonString = URL("https://api.deezer.com/artist/$artistId/top?limit=50").readText()
                 val jsonObject = JSONObject(jsonString)
-                val data = jsonObject.optJSONArray("data") ?: jsonObject.optJSONObject("tracks")?.optJSONArray("data") ?: return@withContext emptyList()
+                val data = jsonObject.optJSONArray("data") ?: return@withContext emptyList()
                 val trackIds = mutableListOf<Int>()
                 for (i in 0 until data.length()) {
                     val trackObj = data.optJSONObject(i) ?: continue
                     val id = trackObj.optInt("id", 0)
-                    if (id != 0) trackIds.add(id)
+                    val trackArtistObj = trackObj.optJSONObject("artist")
+                    val trackArtistId = trackArtistObj?.optLong("id", 0L) ?: 0L
+
+                    // Filtrujemy utwory, upewniając się, że należą bezpośrednio do tego artysty
+                    if (id != 0 && (trackArtistId == 0L || trackArtistId == artistId)) {
+                        trackIds.add(id)
+                    }
                 }
                 trackIds.distinct()
             } catch (e: Exception) {

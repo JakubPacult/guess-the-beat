@@ -197,7 +197,10 @@ class StatsRepository(
         correctGuessesInGame: Int,
         bestStreakInGame: Int,
         fastestGuessMs: Long,
-        artistsInGame: List<String>
+        artistsInGame: List<String>,
+        lat: Double? = null,
+        lng: Double? = null,
+        locationName: String? = null
     ): PlayerStats {
         val userSnap = runCatching { userDoc(uid).get().await() }.getOrNull()
         val nick = userSnap?.getString("nickname")?.ifBlank { null } ?: "Gracz"
@@ -245,6 +248,14 @@ class StatsRepository(
                     else -> minOf(prev.fastestGuess, fastestGuessMs)
                 }
 
+                val isNewBestScore = cleanScore > prev.bestScore
+                val shouldUpdateLocation = (isNewBestScore || prev.highScoreLat == null) && lat != null && lng != null
+
+                val newLat = if (shouldUpdateLocation) lat else prev.highScoreLat
+                val newLng = if (shouldUpdateLocation) lng else prev.highScoreLng
+                val newLocName = if (shouldUpdateLocation) locationName else prev.highScoreLocationName
+                val newLocDate = if (shouldUpdateLocation) todayStr else (prev.highScoreDate ?: if (prev.bestScore > 0) prev.lastPlayedDate else null)
+
                 val updated = prev.copy(
                     uid = uid,
                     nickname = snap.getString("nickname")?.ifBlank { null } ?: nick,
@@ -261,7 +272,11 @@ class StatsRepository(
                     fastestGuess = newFastest,
                     artistCounts = updatedArtists,
                     favoriteArtist = topArtist?.key.orEmpty(),
-                    favoriteArtistCount = topArtist?.value ?: 0
+                    favoriteArtistCount = topArtist?.value ?: 0,
+                    highScoreLat = newLat,
+                    highScoreLng = newLng,
+                    highScoreLocationName = newLocName,
+                    highScoreDate = newLocDate
                 )
 
                 tx.set(ref, updated, SetOptions.merge())
@@ -270,5 +285,21 @@ class StatsRepository(
         }.getOrElse {
             getStats(uid, nick, avatar)
         }
+    }
+
+    suspend fun updateHighScoreLocation(
+        uid: String,
+        lat: Double,
+        lng: Double,
+        locationName: String?
+    ): Result<Unit> = runCatching {
+        val todayStr = utcDayString(0)
+        val data = mapOf(
+            "highScoreLat" to lat,
+            "highScoreLng" to lng,
+            "highScoreLocationName" to locationName,
+            "highScoreDate" to todayStr
+        )
+        statsDoc(uid).set(data, SetOptions.merge()).await()
     }
 }

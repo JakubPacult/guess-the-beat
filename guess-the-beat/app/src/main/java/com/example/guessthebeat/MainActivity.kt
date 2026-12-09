@@ -15,15 +15,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.guessthebeat.ui.screens.FriendsScreen
+import com.example.guessthebeat.ui.screens.MapScreen
 import com.example.guessthebeat.ui.theme.GuessTheBeatTheme
 import com.example.guessthebeat.ui.theme.NeonBlue
 import kotlinx.coroutines.launch
+
+import org.osmdroid.config.Configuration
 
 class MainActivity : FragmentActivity() {
     private val musicPlayer = MusicPlayer()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Configuration.getInstance().load(this, getSharedPreferences("osmdroid_prefs", MODE_PRIVATE))
+        Configuration.getInstance().userAgentValue = "Mozilla/5.0 (Android Mobile App; GuessTheBeat/1.21)"
+
         setContent {
             GuessTheBeatTheme {
                 Surface(
@@ -84,7 +91,7 @@ fun MainContainer(
 
     Scaffold(
         bottomBar = {
-            BottomNavBar(viewModel = viewModel, musicPlayer = musicPlayer)
+            BottomNavBar(viewModel = viewModel, musicPlayer = musicPlayer, userProfile = userProfile)
         },
         containerColor = Color.Transparent
     ) { innerPadding ->
@@ -269,6 +276,31 @@ fun MainContainer(
                             }
                         )
                     }
+                }
+
+                viewModel.currentScreen == "map" -> {
+                    MapScreen(
+                        currentUserId = currentUserId,
+                        userProfile = userProfile,
+                        stats = playerStats,
+                        onRefreshStats = {
+                            currentUserId?.let { uid ->
+                                scope.launch {
+                                    refreshAccountData(uid, currentUserEmail)
+                                }
+                            }
+                        }
+                    )
+                }
+
+                viewModel.currentScreen == "friends" -> {
+                    FriendsScreen(
+                        currentUid = currentUserId,
+                        userProfile = userProfile,
+                        onNavigateToMap = {
+                            viewModel.currentScreen = "map"
+                        }
+                    )
                 }
 
                 viewModel.selectedPlaylist == null -> {

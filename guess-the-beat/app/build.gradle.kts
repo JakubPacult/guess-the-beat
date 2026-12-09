@@ -14,8 +14,8 @@ android {
         applicationId = "com.example.guessthebeat"
         minSdk = 24
         targetSdk = 37
-        versionCode = 3
-        versionName = "1.21"
+        versionCode = 4
+        versionName = "1.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -65,4 +65,7 @@ dependencies {
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
     implementation("androidx.biometric:biometric:1.1.0")
+
+    implementation("com.google.android.gms:play-services-location:21.3.0")
+    implementation("org.osmdroid:osmdroid-android:6.1.20")
 }

@@ -7,7 +7,19 @@ data class UserProfile(
     val email: String = "",
     val nickname: String = "Gracz",
     val avatarId: String = "default_beat",
-    val createdAt: Timestamp? = null
+    val createdAt: Timestamp? = null,
+    val friendUids: List<String> = emptyList()
+)
+
+data class FriendRequest(
+    val id: String = "",
+    val senderUid: String = "",
+    val senderNickname: String = "",
+    val senderAvatarId: String = "default_beat",
+    val receiverUid: String = "",
+    val receiverNickname: String = "",
+    val status: String = "pending",
+    val createdAt: Long = System.currentTimeMillis()
 )
 
 data class PlayerStats(
@@ -35,5 +47,14 @@ data class PlayerStats(
     // Ulubiony artysta
     val artistCounts: Map<String, Int> = emptyMap(),
     val favoriteArtist: String = "",
-    val favoriteArtistCount: Int = 0
+    val favoriteArtistCount: Int = 0,
+
+    // Lokalizacja najwyższego wyniku
+    val highScoreLat: Double? = null,
+    val highScoreLng: Double? = null,
+    val highScoreLocationName: String? = null,
+    val highScoreDate: String? = null,
+
+    // Znajomi
+    val friendUids: List<String> = emptyList()
 )

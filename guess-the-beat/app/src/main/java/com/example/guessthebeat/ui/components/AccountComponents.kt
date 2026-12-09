@@ -17,19 +17,21 @@ import androidx.compose.ui.unit.dp
 val AvailableAvatarIds = listOf(
     "default_beat",
     "headphones",
-    "vinyl",
-    "guitar",
     "dj_neon"
 )
 
 fun avatarLabel(avatarId: String): String = when (avatarId) {
     "default_beat" -> "Beat"
     "headphones" -> "Słuchawki"
-    "vinyl" -> "Winyl"
-    "guitar" -> "Gitara"
     "dj_neon" -> "DJ Neon"
     "local_image" -> "Własny plik"
     else -> avatarId
+}
+
+fun getAvatarDrawableRes(avatarId: String): Int = when (avatarId) {
+    "headphones" -> R.drawable.headphones
+    "dj_neon" -> R.drawable.dj_neon
+    else -> R.drawable.default_beat
 }
 
 @Composable

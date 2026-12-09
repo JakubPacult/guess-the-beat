@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.guessthebeat.location.LocationHelper
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -347,24 +348,29 @@ class GameViewModel : ViewModel() {
         }
     }
 
-    fun nextRound(musicPlayer: MusicPlayer) {
+    fun nextRound(musicPlayer: MusicPlayer, context: android.content.Context? = null) {
         if (isLoadingSong) return
         if (currentRound >= totalRounds) {
             isGameSessionFinished = true
             musicPlayer.stop()
-            persistFinishedGameStats()
+            persistFinishedGameStats(context)
         } else {
             currentRound++
             playRandomSong(musicPlayer)
         }
     }
 
-    private fun persistFinishedGameStats() {
+    fun persistFinishedGameStats(context: android.content.Context? = null) {
         if (hasRecordedCurrentSession) return
         val uid = authRepository.currentUserId ?: return
         hasRecordedCurrentSession = true
 
         viewModelScope.launch {
+            val locationData = if (context != null) {
+                val helper = LocationHelper(context)
+                helper.getCurrentLocation()
+            } else null
+
             latestPlayerStats = statsRepository.recordCompletedGame(
                 uid = uid,
                 scoreEarned = score,
@@ -372,7 +378,10 @@ class GameViewModel : ViewModel() {
                 correctGuessesInGame = sessionCorrectGuesses,
                 bestStreakInGame = bestSessionCorrectStreak,
                 fastestGuessMs = fastestSessionGuessMs,
-                artistsInGame = sessionArtists.toList()
+                artistsInGame = sessionArtists.toList(),
+                lat = locationData?.latitude,
+                lng = locationData?.longitude,
+                locationName = locationData?.placeName
             )
         }
     }
