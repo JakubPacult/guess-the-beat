@@ -36,12 +36,13 @@
 \@writefile{lol}{\contentsline {lstlisting}{\numberline {1}{\ignorespaces Wykorzystywane endpointy publicznego interfejsu Deezer API}}{14}{lstlisting.1}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Projekt uwierzytelniania i bazy danych w chmurze (Firebase)}{15}{subsection.3.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Opis kluczowych algorytmów aplikacji}{16}{subsection.3.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {4}Implementacja}{16}{section.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.6}Projekt modułu lokalizacji, mapy OpenStreetMap oraz funkcji społecznościowych}{16}{subsection.3.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Implementacja}{17}{section.4}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Struktura plików źródłowych i ich odpowiedzialność}{17}{subsection.4.1}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Dziedziczenie i reaktywne zarządzanie stanem}{18}{subsection.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Główna aktywność i nawigacja reaktywna (MainActivity.kt)}{18}{subsection.4.3}\protected@file@percent }
-\newlabel{lst:main_activity}{{2}{18}{Implementacja klasy MainActivity oraz głównego kontenera nawigacji w pliku MainActivity.kt}{lstlisting.2}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {2}{\ignorespaces Implementacja klasy MainActivity oraz głównego kontenera nawigacji w pliku MainActivity.kt}}{18}{lstlisting.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Dziedziczenie i reaktywne zarządzanie stanem}{19}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Główna aktywność i nawigacja reaktywna (MainActivity.kt)}{19}{subsection.4.3}\protected@file@percent }
+\newlabel{lst:main_activity}{{2}{19}{Implementacja klasy MainActivity oraz głównego kontenera nawigacji w pliku MainActivity.kt}{lstlisting.2}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2}{\ignorespaces Implementacja klasy MainActivity oraz głównego kontenera nawigacji w pliku MainActivity.kt}}{19}{lstlisting.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Implementacja repozytoriów Firebase i logowania Google (FirebaseRepositories.kt)}{24}{subsection.4.4}\protected@file@percent }
 \newlabel{lst:firebase_repositories}{{3}{24}{Implementacja uwierzytelniania Firebase, Google Credential Manager oraz bazy Firestore w pliku FirebaseRepositories.kt}{lstlisting.3}{}}
 \@writefile{lol}{\contentsline {lstlisting}{\numberline {3}{\ignorespaces Implementacja uwierzytelniania Firebase, Google Credential Manager oraz bazy Firestore w pliku FirebaseRepositories.kt}}{24}{lstlisting.3}\protected@file@percent }
@@ -50,43 +51,51 @@
 \@writefile{lol}{\contentsline {lstlisting}{\numberline {4}{\ignorespaces Implementacja obsługi biometrii w pliku BiometricAuthManager.kt}}{27}{lstlisting.4}\protected@file@percent }
 \newlabel{lst:flip_detector}{{5}{29}{Implementacja detektora obrotu urządzenia w pliku FlipDetector.kt}{lstlisting.5}{}}
 \@writefile{lol}{\contentsline {lstlisting}{\numberline {5}{\ignorespaces Implementacja detektora obrotu urządzenia w pliku FlipDetector.kt}}{29}{lstlisting.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Implementacja menu głównego i ekranu logowania}{30}{subsection.4.6}\protected@file@percent }
-\newlabel{lst:login_screen}{{6}{30}{Implementacja formularza logowania, rejestracji i biometrii w pliku LoginScreen.kt}{lstlisting.6}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {6}{\ignorespaces Implementacja formularza logowania, rejestracji i biometrii w pliku LoginScreen.kt}}{30}{lstlisting.6}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {{4}.1}{\ignorespaces Systemowe okno uwierzytelniania biometrycznego wywołane przez klasę BiometricAuthManager}}{31}{figure.caption.6}\protected@file@percent }
 \newlabel{rys:biometria_prompt}{{{4}.1}{31}{Systemowe okno uwierzytelniania biometrycznego wywołane przez klasę BiometricAuthManager}{figure.caption.6}{}}
-\newlabel{lst:main_menu_screen}{{7}{34}{Implementacja wyszukiwarki i listy playlist w pliku MainMenuScreen.kt}{lstlisting.7}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {7}{\ignorespaces Implementacja wyszukiwarki i listy playlist w pliku MainMenuScreen.kt}}{34}{lstlisting.7}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.7}Implementacja warstwy sieciowej i audio (DeezerAPI.kt)}{36}{subsection.4.7}\protected@file@percent }
-\newlabel{lst:deezer_api_real}{{8}{36}{Implementacja odtwarzania próbek i komunikacji z Deezer API w pliku DeezerAPI.kt}{lstlisting.8}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {8}{\ignorespaces Implementacja odtwarzania próbek i komunikacji z Deezer API w pliku DeezerAPI.kt}}{36}{lstlisting.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Implementacja menu głównego i ekranu logowania}{32}{subsection.4.6}\protected@file@percent }
+\newlabel{lst:login_screen}{{6}{32}{Implementacja formularza logowania, rejestracji i biometrii w pliku LoginScreen.kt}{lstlisting.6}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {6}{\ignorespaces Implementacja formularza logowania, rejestracji i biometrii w pliku LoginScreen.kt}}{32}{lstlisting.6}\protected@file@percent }
+\newlabel{lst:main_menu_screen}{{7}{35}{Implementacja wyszukiwarki i listy playlist w pliku MainMenuScreen.kt}{lstlisting.7}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {7}{\ignorespaces Implementacja wyszukiwarki i listy playlist w pliku MainMenuScreen.kt}}{35}{lstlisting.7}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {{4}.2}{\ignorespaces Widok ekranu konta gracza (LoginScreen) z opcjami logowania Firebase, Google i biometrią}}{37}{figure.caption.7}\protected@file@percent }
 \newlabel{rys:ekran_logowania}{{{4}.2}{37}{Widok ekranu konta gracza (LoginScreen) z opcjami logowania Firebase, Google i biometrią}{figure.caption.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.8}Implementacja logiki rozgrywki i punktacji (GameViewModel.kt)}{39}{subsection.4.8}\protected@file@percent }
-\newlabel{lst:game_viewmodel_real}{{9}{39}{Kluczowe metody logiki rozgrywki, punktacji i nawigacji w klasie GameViewModel.kt}{lstlisting.9}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {9}{\ignorespaces Kluczowe metody logiki rozgrywki, punktacji i nawigacji w klasie GameViewModel.kt}}{39}{lstlisting.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.7}Implementacja warstwy sieciowej i audio (DeezerAPI.kt)}{38}{subsection.4.7}\protected@file@percent }
+\newlabel{lst:deezer_api_real}{{8}{38}{Implementacja odtwarzania próbek i komunikacji z Deezer API w pliku DeezerAPI.kt}{lstlisting.8}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {8}{\ignorespaces Implementacja odtwarzania próbek i komunikacji z Deezer API w pliku DeezerAPI.kt}}{38}{lstlisting.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.8}Implementacja logiki rozgrywki i punktacji (GameViewModel.kt)}{40}{subsection.4.8}\protected@file@percent }
+\newlabel{lst:game_viewmodel_real}{{9}{40}{Kluczowe metody logiki rozgrywki, punktacji i nawigacji w klasie GameViewModel.kt}{lstlisting.9}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {9}{\ignorespaces Kluczowe metody logiki rozgrywki, punktacji i nawigacji w klasie GameViewModel.kt}}{40}{lstlisting.9}\protected@file@percent }
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.9}Implementacja interfejsu rozgrywki (GameScreen.kt)}{42}{subsection.4.9}\protected@file@percent }
-\newlabel{lst:game_screen_real}{{10}{42}{Fragment implementacji listy podpowiedzi oraz paska postępu w pliku GameScreen.kt}{lstlisting.10}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {10}{\ignorespaces Fragment implementacji listy podpowiedzi oraz paska postępu w pliku GameScreen.kt}}{42}{lstlisting.10}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.10}Przebieg zmian i rozwoju aplikacji w ostatnich tygodniach}{43}{subsection.4.10}\protected@file@percent }
+\newlabel{lst:game_screen_real}{{10}{43}{Fragment implementacji listy podpowiedzi oraz paska postępu w pliku GameScreen.kt}{lstlisting.10}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {10}{\ignorespaces Fragment implementacji listy podpowiedzi oraz paska postępu w pliku GameScreen.kt}}{43}{lstlisting.10}\protected@file@percent }
 \@writefile{lof}{\contentsline {figure}{\numberline {{4}.3}{\ignorespaces Okno dialogowe potwierdzenia przerwania aktywnej rozgrywki}}{44}{figure.caption.8}\protected@file@percent }
 \newlabel{rys:dialog_wyjscia}{{{4}.3}{44}{Okno dialogowe potwierdzenia przerwania aktywnej rozgrywki}{figure.caption.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.11}Implementacja paska nawigacji oraz zabezpieczenia przed utratą postępu}{44}{subsection.4.11}\protected@file@percent }
-\newlabel{lst:bottom_nav_bar}{{11}{45}{Implementacja paska nawigacji oraz dialogu potwierdzenia wyjścia z gry w pliku BottomNavBar.kt}{lstlisting.11}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {11}{\ignorespaces Implementacja paska nawigacji oraz dialogu potwierdzenia wyjścia z gry w pliku BottomNavBar.kt}}{45}{lstlisting.11}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.12}Zarządzanie cyklem życia sensora oraz obsługa wyjątków sieciowych}{46}{subsection.4.12}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.10}Przebieg zmian i rozwoju aplikacji w ostatnich tygodniach}{45}{subsection.4.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.11}Implementacja paska nawigacji oraz zabezpieczenia przed utratą postępu}{45}{subsection.4.11}\protected@file@percent }
+\newlabel{lst:bottom_nav_bar}{{11}{46}{Implementacja paska nawigacji oraz dialogu potwierdzenia wyjścia z gry w pliku BottomNavBar.kt}{lstlisting.11}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {11}{\ignorespaces Implementacja paska nawigacji oraz dialogu potwierdzenia wyjścia z gry w pliku BottomNavBar.kt}}{46}{lstlisting.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.12}Zarządzanie cyklem życia sensora oraz obsługa wyjątków sieciowych}{47}{subsection.4.12}\protected@file@percent }
 \newlabel{lst:disposable_sensor}{{12}{47}{Rejestracja i zwalnianie zasobów czujnika obrotu w pliku GameScreen.kt}{lstlisting.12}{}}
 \@writefile{lol}{\contentsline {lstlisting}{\numberline {12}{\ignorespaces Rejestracja i zwalnianie zasobów czujnika obrotu w pliku GameScreen.kt}}{47}{lstlisting.12}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.13}Konfiguracja manifestu aplikacji oraz środowiska budowania Gradle}{47}{subsection.4.13}\protected@file@percent }
-\newlabel{lst:android_manifest}{{13}{47}{Deklaracja uprawnień oraz konfiguracja głównej aktywności w pliku AndroidManifest.xml}{lstlisting.13}{}}
-\@writefile{lol}{\contentsline {lstlisting}{\numberline {13}{\ignorespaces Deklaracja uprawnień oraz konfiguracja głównej aktywności w pliku AndroidManifest.xml}}{47}{lstlisting.13}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{\numberline {5}Podręcznik użytkownika}{49}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.13}Konfiguracja manifestu aplikacji oraz środowiska budowania Gradle}{48}{subsection.4.13}\protected@file@percent }
+\newlabel{lst:android_manifest}{{13}{48}{Deklaracja uprawnień oraz konfiguracja głównej aktywności w pliku AndroidManifest.xml}{lstlisting.13}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {13}{\ignorespaces Deklaracja uprawnień oraz konfiguracja głównej aktywności w pliku AndroidManifest.xml}}{48}{lstlisting.13}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.14}Implementacja modułu lokalizacji (LocationHelper.kt) oraz konfiguracji mapy}{49}{subsection.4.14}\protected@file@percent }
+\newlabel{lst:location_helper}{{14}{49}{Implementacja pobierania współrzędnych GPS oraz geokodowania miejscowości w pliku LocationHelper.kt}{lstlisting.14}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {14}{\ignorespaces Implementacja pobierania współrzędnych GPS oraz geokodowania miejscowości w pliku LocationHelper.kt}}{49}{lstlisting.14}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.15}Implementacja lokalnego menedżera ulubionych playlist (FavoritesManager.kt)}{51}{subsection.4.15}\protected@file@percent }
+\newlabel{lst:favorites_manager}{{15}{51}{Implementacja serializacji i przełączania ulubionych playlist w pliku FavoritesManager.kt}{lstlisting.15}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {15}{\ignorespaces Implementacja serializacji i przełączania ulubionych playlist w pliku FavoritesManager.kt}}{51}{lstlisting.15}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {5}Podręcznik użytkownika}{53}{section.5}\protected@file@percent }
 \abx@aux@nociteall
-\@writefile{toc}{\contentsline {section}{Literatura}{50}{section.5}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{Spis rysunków}{51}{section*.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{Spis tabel}{52}{section*.9}\protected@file@percent }
-\@writefile{toc}{\contentsline {section}{Spis listingów}{53}{section*.9}\protected@file@percent }
-\abx@aux@read@bbl@mdfivesum{49FDC87D2FF28545F02818E4CCF7A5A3}
+\@writefile{toc}{\contentsline {section}{Literatura}{54}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Spis rysunków}{55}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Spis tabel}{56}{section*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Spis listingów}{57}{section*.9}\protected@file@percent }
+\abx@aux@read@bbl@mdfivesum{9CE8536B213B659F4E0BDCA69873E2C3}
+\abx@aux@defaultrefcontext{0}{osmdroid_docs}{none/global//global/global/global}
+\abx@aux@defaultrefcontext{0}{google_location_api}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{android_docs}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{kotlin_docs}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{jetpack_compose}{none/global//global/global/global}
@@ -95,4 +104,4 @@
 \abx@aux@defaultrefcontext{0}{coil_docs}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{android_sensors}{none/global//global/global/global}
 \abx@aux@defaultrefcontext{0}{android_biometric}{none/global//global/global/global}
-\gdef \@abspage@last{53}
+\gdef \@abspage@last{57}

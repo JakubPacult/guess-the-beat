@@ -15,22 +15,25 @@
 \contentsline {subsubsection}{\numberline {3.3.1}Przepływ danych i endpointy sieciowe}{14}{subsubsection.3.3.1}%
 \contentsline {subsection}{\numberline {3.4}Projekt uwierzytelniania i bazy danych w chmurze (Firebase)}{15}{subsection.3.4}%
 \contentsline {subsection}{\numberline {3.5}Opis kluczowych algorytmów aplikacji}{16}{subsection.3.5}%
-\contentsline {section}{\numberline {4}Implementacja}{16}{section.4}%
+\contentsline {subsection}{\numberline {3.6}Projekt modułu lokalizacji, mapy OpenStreetMap oraz funkcji społecznościowych}{16}{subsection.3.6}%
+\contentsline {section}{\numberline {4}Implementacja}{17}{section.4}%
 \contentsline {subsection}{\numberline {4.1}Struktura plików źródłowych i ich odpowiedzialność}{17}{subsection.4.1}%
-\contentsline {subsection}{\numberline {4.2}Dziedziczenie i reaktywne zarządzanie stanem}{18}{subsection.4.2}%
-\contentsline {subsection}{\numberline {4.3}Główna aktywność i nawigacja reaktywna (MainActivity.kt)}{18}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.2}Dziedziczenie i reaktywne zarządzanie stanem}{19}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Główna aktywność i nawigacja reaktywna (MainActivity.kt)}{19}{subsection.4.3}%
 \contentsline {subsection}{\numberline {4.4}Implementacja repozytoriów Firebase i logowania Google (FirebaseRepositories.kt)}{24}{subsection.4.4}%
 \contentsline {subsection}{\numberline {4.5}Implementacja modułów sprzętowych: biometria i akcelerometr}{27}{subsection.4.5}%
-\contentsline {subsection}{\numberline {4.6}Implementacja menu głównego i ekranu logowania}{30}{subsection.4.6}%
-\contentsline {subsection}{\numberline {4.7}Implementacja warstwy sieciowej i audio (DeezerAPI.kt)}{36}{subsection.4.7}%
-\contentsline {subsection}{\numberline {4.8}Implementacja logiki rozgrywki i punktacji (GameViewModel.kt)}{39}{subsection.4.8}%
+\contentsline {subsection}{\numberline {4.6}Implementacja menu głównego i ekranu logowania}{32}{subsection.4.6}%
+\contentsline {subsection}{\numberline {4.7}Implementacja warstwy sieciowej i audio (DeezerAPI.kt)}{38}{subsection.4.7}%
+\contentsline {subsection}{\numberline {4.8}Implementacja logiki rozgrywki i punktacji (GameViewModel.kt)}{40}{subsection.4.8}%
 \contentsline {subsection}{\numberline {4.9}Implementacja interfejsu rozgrywki (GameScreen.kt)}{42}{subsection.4.9}%
-\contentsline {subsection}{\numberline {4.10}Przebieg zmian i rozwoju aplikacji w ostatnich tygodniach}{43}{subsection.4.10}%
-\contentsline {subsection}{\numberline {4.11}Implementacja paska nawigacji oraz zabezpieczenia przed utratą postępu}{44}{subsection.4.11}%
-\contentsline {subsection}{\numberline {4.12}Zarządzanie cyklem życia sensora oraz obsługa wyjątków sieciowych}{46}{subsection.4.12}%
-\contentsline {subsection}{\numberline {4.13}Konfiguracja manifestu aplikacji oraz środowiska budowania Gradle}{47}{subsection.4.13}%
-\contentsline {section}{\numberline {5}Podręcznik użytkownika}{49}{section.5}%
-\contentsline {section}{Literatura}{50}{section.5}%
-\contentsline {section}{Spis rysunków}{51}{section*.9}%
-\contentsline {section}{Spis tabel}{52}{section*.9}%
-\contentsline {section}{Spis listingów}{53}{section*.9}%
+\contentsline {subsection}{\numberline {4.10}Przebieg zmian i rozwoju aplikacji w ostatnich tygodniach}{45}{subsection.4.10}%
+\contentsline {subsection}{\numberline {4.11}Implementacja paska nawigacji oraz zabezpieczenia przed utratą postępu}{45}{subsection.4.11}%
+\contentsline {subsection}{\numberline {4.12}Zarządzanie cyklem życia sensora oraz obsługa wyjątków sieciowych}{47}{subsection.4.12}%
+\contentsline {subsection}{\numberline {4.13}Konfiguracja manifestu aplikacji oraz środowiska budowania Gradle}{48}{subsection.4.13}%
+\contentsline {subsection}{\numberline {4.14}Implementacja modułu lokalizacji (LocationHelper.kt) oraz konfiguracji mapy}{49}{subsection.4.14}%
+\contentsline {subsection}{\numberline {4.15}Implementacja lokalnego menedżera ulubionych playlist (FavoritesManager.kt)}{51}{subsection.4.15}%
+\contentsline {section}{\numberline {5}Podręcznik użytkownika}{53}{section.5}%
+\contentsline {section}{Literatura}{54}{section.5}%
+\contentsline {section}{Spis rysunków}{55}{section*.9}%
+\contentsline {section}{Spis tabel}{56}{section*.9}%
+\contentsline {section}{Spis listingów}{57}{section*.9}%

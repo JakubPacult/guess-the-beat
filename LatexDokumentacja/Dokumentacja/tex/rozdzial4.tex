@@ -1042,3 +1042,101 @@ DisposableEffect(Unit) {
 \end{lstlisting}
 
 \hspace{0.60cm}Zastosowany w pliku \texttt{AndroidManifest.xml} (Listing~\ref{lst:android_manifest}) atrybut \texttt{android:windowSoftInputMode="adjustResize"} wymusza automatyczne przeskalowanie obszaru roboczego aktywności \texttt{MainActivity} po wysunięciu klawiatury ekranowej, dzięki czemu pole tekstowe wyszukiwarki odpowiedzi oraz lista podpowiedzi utworów pozostają w pełni widoczne podczas pisania.
+\subsection{Implementacja modułu lokalizacji (LocationHelper.kt) oraz konfiguracji mapy}
+
+\hspace{0.60cm}W celu powiązania wyników rozgrywki z lokalizacją geograficzną gracza zaimplementowano pakiet \texttt{location} zawierający klasę \texttt{LocationHelper} oraz strukturę danych \texttt{UserLocationData}. Przed wykonaniem zapytania o bieżącą pozycję metoda \texttt{hasLocationPermission()} sprawdza stan uprawnień lokalizacji w czasie rzeczywistym, a w przypadku braku bieżącego odczytu GPS system awaryjnie pobiera ostatnią znaną pozycję z pamięci podręcznej (\texttt{fusedClient.lastLocation}).
+
+\begin{lstlisting}[language=Kotlin, caption={Implementacja pobierania współrzędnych GPS oraz geokodowania miejscowości w pliku LocationHelper.kt}, label={lst:location_helper}]
+data class UserLocationData(
+    val latitude: Double,
+    val longitude: Double,
+    val placeName: String?,
+)
+
+class LocationHelper(private val context: Context) {
+
+    fun hasLocationPermission(): Boolean {
+        val finePerm = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+        val coarsePerm = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED
+
+        return finePerm || coarsePerm
+    }
+
+    @SuppressLint("MissingPermission")
+    suspend fun getCurrentLocation(): UserLocationData? {
+        if (!hasLocationPermission()) return null
+
+        return try {
+            val fusedClient = LocationServices.getFusedLocationProviderClient(context)
+            val location: Location? = try {
+                fusedClient.getCurrentLocation(Priority.PRIORITY_BALANCED_POWER_ACCURACY, null).await()
+            } catch (_: Exception) {
+                fusedClient.lastLocation.await()
+            }
+
+            if (location != null) {
+                val placeName = getPlaceName(location.latitude, location.longitude)
+                UserLocationData(
+                    latitude = location.latitude,
+                    longitude = location.longitude,
+                    placeName = placeName,
+                )
+            } else null
+        } catch (_: Exception) {
+            null
+        }
+    }
+}
+\end{lstlisting}
+
+\hspace{0.60cm}Zwrócony przez klasę \texttt{LocationHelper} (Listing~\ref{lst:location_helper}) obiekt \texttt{UserLocationData} jest przekazywany w metodzie \texttt{persistFinishedGameStats()} klasy \texttt{GameViewModel} do repozytorium \texttt{StatsRepository}, co pozwala na zapisanie w bazie Cloud Firestore nie tylko zdobytych punktów, najdłuższej serii trafień (\texttt{bestStreakInGame}) oraz najszybszego czasu reakcji (\texttt{fastestGuessMs}), ale również współrzędnych geograficznych sesji wyświetlanych następnie na ekranie \texttt{MapScreen}.
+
+\subsection{Implementacja lokalnego menedżera ulubionych playlist (FavoritesManager.kt)}
+
+\hspace{0.60cm}Klasa \texttt{FavoritesManager} odpowiada za trwałe przechowywanie listy ulubionych playlist użytkownika w pamięci urządzenia bez konieczności angażowania zewnętrznej bazy danych. Serializacja i deserializacja obiektów \texttt{DeezerPlaylist} realizowana jest przy użyciu natywnych klas \texttt{JSONArray} oraz \texttt{JSONObject}.
+
+\begin{lstlisting}[language=Kotlin, caption={Implementacja serializacji i przełączania ulubionych playlist w pliku FavoritesManager.kt}, label={lst:favorites_manager}]
+class FavoritesManager(context: Context) {
+    private val prefs = context.getSharedPreferences("favorites_prefs", Context.MODE_PRIVATE)
+
+    fun getFavoritePlaylists(): List<DeezerPlaylist> {
+        val jsonStr = prefs.getString("favorite_playlists", "[]") ?: "[]"
+        val list = mutableListOf<DeezerPlaylist>()
+        try {
+            val jsonArray = JSONArray(jsonStr)
+            for (i in 0 until jsonArray.length()) {
+                val obj = jsonArray.getJSONObject(i)
+                list.add(
+                    DeezerPlaylist(
+                        id = obj.getLong("id"),
+                        name = obj.getString("name"),
+                        description = obj.optString("description", ""),
+                        imageUrl = obj.optString("imageUrl", "")
+                    )
+                )
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return list
+    }
+
+    fun toggleFavorite(playlist: DeezerPlaylist): List<DeezerPlaylist> {
+        val current = getFavoritePlaylists().toMutableList()
+        val existing = current.find { it.id == playlist.id }
+        if (existing != null) {
+            current.remove(existing)
+        } else {
+            current.add(playlist)
+        }
+        saveFavoritePlaylists(current)
+        return current
+    }
+}
+\end{lstlisting}
