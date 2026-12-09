@@ -10,6 +10,13 @@
     \item \textbf{Git oraz GitHub:} System kontroli wersji służący do śledzenia zmian w kodzie źródłowym, tworzenia gałęzi (\textit{branches}) oraz wspólnej pracy zespołowej nad projektem.
     \item \textbf{Konsola Firebase (Google Firebase Console):} Platforma chmurowa wykorzystywana do zarządzania kontami użytkowników, konfiguracji dostawców tożsamości (e-mail/hasło oraz Google OAuth 2.0) oraz administracji nierelacyjną bazą danych Cloud Firestore.
 \end{itemize}
+\begin{figure}[!htb]
+	\begin{center}
+		 \includegraphics[width=12cm]{rys/github_repo.png}
+		\caption{Widok repozytorium kodu źródłowego projektu na platformie GitHub}
+		\label{rys:github_repo}
+	\end{center}
+\end{figure}
 
 \subsection{Wybór bibliotek i architektura komunikacji wewnątrz aplikacji}
 
@@ -63,7 +70,6 @@ GET https://api.deezer.com/chart/0/albums
 \end{itemize}
 
 \hspace{0.60cm}Statystyki każdego zarejestrowanego gracza przechowywane są w bazie dokumentowej Cloud Firestore w kolekcji \texttt{users}, pod dokumentem identyfikowanym przez unikalny identyfikator użytkownika (\texttt{uid}). Struktura dokumentu odwzorowuje klasę danych \texttt{PlayerStats} przechowującą pola: \texttt{gamesPlayed}, \texttt{songsGuessed}, \texttt{songsMissed}, \texttt{totalPoints} oraz \texttt{bestScore}.
-
 \subsection{Opis kluczowych algorytmów aplikacji}
 
 \hspace{0.60cm}Działanie rozgrywki opiera się na kilku dedykowanych algorytmach zaimplementowanych w warstwie logiki biznesowej:

@@ -1,14 +1,9 @@
 [0] Config.pm:328> INFO - This is Biber 2.21
 [0] Config.pm:331> INFO - Logfile is 'dokument.blg'
-[209] biber-MSWIN64:342> INFO - === 
-[278] Biber.pm:421> INFO - Reading 'dokument.bcf'
-[492] Biber.pm:999> INFO - Using all citekeys in bib section 0
-[520] Biber.pm:4487> INFO - Processing section 0
-[540] Biber.pm:4678> INFO - Looking for bibtex file 'bibliografia.bib' for section 0
-[652] bibtex.pm:1713> INFO - LaTeX decoding ...
-[665] bibtex.pm:1519> INFO - Found BibTeX data source 'bibliografia.bib'
-[747] UCollate.pm:68> INFO - Overriding locale 'pl-PL' defaults 'variable = shifted' with 'variable = non-ignorable'
-[747] UCollate.pm:68> INFO - Overriding locale 'pl-PL' defaults 'normalization = NFD' with 'normalization = prenormalized'
-[747] Biber.pm:4307> INFO - Sorting list 'none/global//global/global/global' of type 'entry' with template 'none' and locale 'pl-PL'
-[765] bbl.pm:676> INFO - Writing 'dokument.bbl' with encoding 'UTF-8'
-[768] bbl.pm:779> INFO - Output to dokument.bbl
+[220] biber-MSWIN64:342> INFO - === 
+[296] Biber.pm:421> INFO - Reading 'dokument.bcf'
+[539] Biber.pm:1002> INFO - Found 0 citekeys in bib section 0
+[572] bbl.pm:676> INFO - Writing 'dokument.bbl' with encoding 'UTF-8'
+[573] bbl.pm:779> INFO - Output to dokument.bbl
+[574] Biber.pm:132> WARN - The file 'dokument.bcf' does not contain any citations!
+[574] Biber.pm:134> INFO - WARNINGS: 1

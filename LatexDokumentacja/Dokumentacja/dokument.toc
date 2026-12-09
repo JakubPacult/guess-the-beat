@@ -10,25 +10,24 @@
 \contentsline {subsection}{\numberline {2.4}Możliwości dalszego rozwoju oprogramowania (Perspektywy)}{11}{subsection.2.4}%
 \contentsline {section}{\numberline {3}Projektowanie}{12}{section.3}%
 \contentsline {subsection}{\numberline {3.1}Narzędzia programistyczne i kontrola wersji}{12}{subsection.3.1}%
-\contentsline {subsection}{\numberline {3.2}Wybór bibliotek i architektura komunikacji wewnątrz aplikacji}{12}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.2}Wybór bibliotek i architektura komunikacji wewnątrz aplikacji}{13}{subsection.3.2}%
 \contentsline {subsection}{\numberline {3.3}Projekt integracji z zewnętrznym API (Deezer)}{14}{subsection.3.3}%
 \contentsline {subsubsection}{\numberline {3.3.1}Przepływ danych i endpointy sieciowe}{14}{subsubsection.3.3.1}%
 \contentsline {subsection}{\numberline {3.4}Projekt uwierzytelniania i bazy danych w chmurze (Firebase)}{15}{subsection.3.4}%
-\contentsline {subsection}{\numberline {3.5}Opis kluczowych algorytmów aplikacji}{15}{subsection.3.5}%
+\contentsline {subsection}{\numberline {3.5}Opis kluczowych algorytmów aplikacji}{16}{subsection.3.5}%
 \contentsline {section}{\numberline {4}Implementacja}{16}{section.4}%
-\contentsline {subsection}{\numberline {4.1}Struktura plików źródłowych i ich odpowiedzialność}{16}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.1}Struktura plików źródłowych i ich odpowiedzialność}{17}{subsection.4.1}%
 \contentsline {subsection}{\numberline {4.2}Dziedziczenie i reaktywne zarządzanie stanem}{18}{subsection.4.2}%
 \contentsline {subsection}{\numberline {4.3}Główna aktywność i nawigacja reaktywna (MainActivity.kt)}{18}{subsection.4.3}%
-\contentsline {subsection}{\numberline {4.4}Implementacja repozytoriów Firebase i logowania Google (FirebaseRepositories.kt)}{23}{subsection.4.4}%
-\contentsline {subsection}{\numberline {4.5}Implementacja modułów sprzętowych: biometria i akcelerometr}{26}{subsection.4.5}%
-\contentsline {subsection}{\numberline {4.6}Implementacja menu głównego i ekranu logowania}{31}{subsection.4.6}%
-\contentsline {subsection}{\numberline {4.7}Implementacja warstwy sieciowej i audio (DeezerAPI.kt)}{37}{subsection.4.7}%
+\contentsline {subsection}{\numberline {4.4}Implementacja repozytoriów Firebase i logowania Google (FirebaseRepositories.kt)}{24}{subsection.4.4}%
+\contentsline {subsection}{\numberline {4.5}Implementacja modułów sprzętowych: biometria i akcelerometr}{27}{subsection.4.5}%
+\contentsline {subsection}{\numberline {4.6}Implementacja menu głównego i ekranu logowania}{30}{subsection.4.6}%
+\contentsline {subsection}{\numberline {4.7}Implementacja warstwy sieciowej i audio (DeezerAPI.kt)}{36}{subsection.4.7}%
 \contentsline {subsection}{\numberline {4.8}Implementacja logiki rozgrywki i punktacji (GameViewModel.kt)}{39}{subsection.4.8}%
-\contentsline {subsection}{\numberline {4.9}Implementacja interfejsu rozgrywki (GameScreen.kt)}{41}{subsection.4.9}%
-\contentsline {subsection}{\numberline {4.10}Przebieg zmian i rozwoju aplikacji w ostatnich tygodniach}{44}{subsection.4.10}%
-\contentsline {section}{\numberline {5}Testowanie}{45}{section.5}%
-\contentsline {section}{\numberline {6}Podręcznik użytkownika}{46}{section.6}%
-\contentsline {section}{Literatura}{47}{section.6}%
-\contentsline {section}{Spis rysunków}{48}{section*.8}%
-\contentsline {section}{Spis tabel}{49}{section*.8}%
-\contentsline {section}{Spis listingów}{50}{section*.8}%
+\contentsline {subsection}{\numberline {4.9}Implementacja interfejsu rozgrywki (GameScreen.kt)}{42}{subsection.4.9}%
+\contentsline {subsection}{\numberline {4.10}Przebieg zmian i rozwoju aplikacji w ostatnich tygodniach}{43}{subsection.4.10}%
+\contentsline {section}{\numberline {5}Podręcznik użytkownika}{45}{section.5}%
+\contentsline {section}{Literatura}{46}{section.5}%
+\contentsline {section}{Spis rysunków}{46}{section.5}%
+\contentsline {section}{Spis tabel}{47}{section.5}%
+\contentsline {section}{Spis listingów}{48}{section.5}%
