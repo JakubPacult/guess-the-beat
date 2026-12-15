@@ -124,10 +124,10 @@ class GameViewModel : ViewModel() {
         selectedPlaylist = DeezerPlaylist(item.id, item.title, "Top Album", item.imageUrl)
     }
 
-    private var playlistTrackIds = listOf<Int>()
-    private var gameTrackIds = listOf<Int>()
+    private var playlistTrackIds = listOf<Long>()
+    private var gameTrackIds = listOf<Long>()
     var correctTitle = ""
-    private var currentTrackId = 0
+    private var currentTrackId = 0L
 
     // 6 poziomów czasu odsłuchu (dla 6 prób)
     private val attemptDurations = listOf(200L, 1000L, 3000L, 6000L, 10000L, 15000L)
@@ -249,8 +249,8 @@ class GameViewModel : ViewModel() {
             val largePoolQueries = listOf(
                 "top", "hits", "popular", "best", "rock", "pop", "rap", "hip hop",
                 "dance", "electro", "party", "workout", "chill", "90s", "2000s",
-                "2010s", "2024", "2025", "metal", "jazz", "soul", "latin", "indie",
-                "alternative", "country", "k-pop", "r&b", "funk", "disco"
+                "2010s", "2024", "2025", "2026", "nowości", "viral", "hity 2025",
+                "metal", "jazz", "soul", "latin", "indie", "alternative"
             )
             val randomQuery = largePoolQueries.random()
             val results = musicPlayer.searchPlaylists(randomQuery)

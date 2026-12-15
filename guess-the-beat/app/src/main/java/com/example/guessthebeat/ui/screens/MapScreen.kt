@@ -72,10 +72,11 @@ fun MapScreen(
     var statusMessage by remember { mutableStateOf<String?>(null) }
 
     // Ładowanie statystyk znajomych
-    LaunchedEffect(userProfile) {
-        val fUids = userProfile?.friendUids
-        if (!fUids.isNullOrEmpty()) {
-            friendsStats = friendsRepository.getFriendsStats(fUids)
+    LaunchedEffect(currentUserId) {
+        val uid = currentUserId
+        if (uid != null) {
+            val acceptedUids = friendsRepository.getAcceptedFriendUids(uid)
+            friendsStats = friendsRepository.getUsersStats(acceptedUids)
         } else {
             friendsStats = emptyList()
         }

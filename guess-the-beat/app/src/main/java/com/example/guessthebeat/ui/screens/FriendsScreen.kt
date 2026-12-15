@@ -55,11 +55,8 @@ fun FriendsScreen(
     suspend fun reloadData() {
         val uid = currentUid ?: return
         isLoading = true
-        val userDoc = FirebaseFirestore.getInstance().collection("users").document(uid).get().await()
-        val freshProfile = userDoc.toObject(UserProfile::class.java)
-        val fUids = freshProfile?.friendUids ?: emptyList()
-
-        friendsStats = friendsRepository.getUsersStats(fUids)
+        val acceptedUids = friendsRepository.getAcceptedFriendUids(uid)
+        friendsStats = friendsRepository.getUsersStats(acceptedUids)
         incomingRequests = friendsRepository.getIncomingRequests(uid)
         sentRequests = friendsRepository.getSentRequests(uid)
         isLoading = false

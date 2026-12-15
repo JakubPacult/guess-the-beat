@@ -55,22 +55,19 @@ class FriendsRepository(
         if (targetUid == null) error("Nie znaleziono gracza o podanym nicku lub UID.")
         if (targetUid == currentUid) error("Nie możesz dodać samego siebie do znajomych.")
 
-        // Sprawdź czy już są znajomi
         val currentUserSnap = userDoc(currentUid).get().await()
         val currentProfile = currentUserSnap.toObject(UserProfile::class.java) ?: UserProfile(uid = currentUid)
 
-        if (currentProfile.friendUids.contains(targetUid)) {
-            error("Ten gracz jest już na Twojej liście znajomych.")
-        }
-
         val requestId = if (currentUid < targetUid) "${currentUid}_$targetUid" else "${targetUid}_$currentUid"
         
-        // Sprawdź czy zaproszenie już istnieje
+        // Sprawdź czy zaproszenie lub relacja już istnieje
         val reqSnap = db.collection("friend_requests").document(requestId).get().await()
         if (reqSnap.exists()) {
             val status = reqSnap.getString("status") ?: "pending"
             if (status == "pending") {
                 error("Zaproszenie między Wami już oczekuje na akceptację.")
+            } else if (status == "accepted") {
+                error("Ten gracz jest już na Twojej liście znajomych.")
             }
         }
 
@@ -110,30 +107,11 @@ class FriendsRepository(
     }.getOrDefault(emptyList())
 
     suspend fun acceptRequest(request: FriendRequest): Result<Unit> = runCatching {
-        // 1. Zaktualizuj status w friend_requests
+        // Zaktualizujemy status w friend_requests na "accepted"
+        // Ponieważ obaj użytkownicy mają uprawnienia do update requestu, w którym biorą udział, działa to bezbłędnie dla obu stron!
         db.collection("friend_requests").document(request.id)
             .set(mapOf("status" to "accepted"), SetOptions.merge())
             .await()
-
-        // 2. Dodaj do friendUids u obu użytkowników
-        val receiverUid = request.receiverUid
-        val senderUid = request.senderUid
-
-        val receiverSnap = userDoc(receiverUid).get().await()
-        val receiverProfile = receiverSnap.toObject(UserProfile::class.java) ?: UserProfile(uid = receiverUid)
-        val receiverFriends = (receiverProfile.friendUids + senderUid).distinct()
-
-        val senderSnap = userDoc(senderUid).get().await()
-        val senderProfile = senderSnap.toObject(UserProfile::class.java) ?: UserProfile(uid = senderUid)
-        val senderFriends = (senderProfile.friendUids + receiverUid).distinct()
-
-        val receiverMap = mapOf("friendUids" to receiverFriends)
-        userDoc(receiverUid).set(receiverMap, SetOptions.merge()).await()
-        statsDoc(receiverUid).set(receiverMap, SetOptions.merge()).await()
-
-        val senderMap = mapOf("friendUids" to senderFriends)
-        userDoc(senderUid).set(senderMap, SetOptions.merge()).await()
-        statsDoc(senderUid).set(senderMap, SetOptions.merge()).await()
     }
 
     suspend fun rejectRequest(requestId: String): Result<Unit> = runCatching {
@@ -145,26 +123,40 @@ class FriendsRepository(
     }
 
     suspend fun removeFriend(currentUid: String, friendUid: String): Result<Unit> = runCatching {
-        val currentSnap = userDoc(currentUid).get().await()
-        val currentProfile = currentSnap.toObject(UserProfile::class.java) ?: UserProfile(uid = currentUid)
-        val currentFriends = currentProfile.friendUids.filter { it != friendUid }
-
-        val friendSnap = userDoc(friendUid).get().await()
-        val friendProfile = friendSnap.toObject(UserProfile::class.java) ?: UserProfile(uid = friendUid)
-        val friendFriends = friendProfile.friendUids.filter { it != currentUid }
-
-        userDoc(currentUid).set(mapOf("friendUids" to currentFriends), SetOptions.merge()).await()
-        statsDoc(currentUid).set(mapOf("friendUids" to currentFriends), SetOptions.merge()).await()
-
-        userDoc(friendUid).set(mapOf("friendUids" to friendFriends), SetOptions.merge()).await()
-        statsDoc(friendUid).set(mapOf("friendUids" to friendFriends), SetOptions.merge()).await()
-
-        // Usuń dokument zaproszenia jeśli istnieje
         val requestId = if (currentUid < friendUid) "${currentUid}_$friendUid" else "${friendUid}_$currentUid"
-        runCatching { db.collection("friend_requests").document(requestId).delete().await() }
+        db.collection("friend_requests").document(requestId).delete().await()
     }
 
+    suspend fun getAcceptedFriendUids(currentUid: String): List<String> = runCatching {
+        val uids = mutableListOf<String>()
+        val sentSnap = db.collection("friend_requests")
+            .whereEqualTo("senderUid", currentUid)
+            .whereEqualTo("status", "accepted")
+            .get()
+            .await()
+        for (doc in sentSnap.documents) {
+            val receiver = doc.getString("receiverUid")
+            if (!receiver.isNullOrBlank()) uids.add(receiver)
+        }
+
+        val recvSnap = db.collection("friend_requests")
+            .whereEqualTo("receiverUid", currentUid)
+            .whereEqualTo("status", "accepted")
+            .get()
+            .await()
+        for (doc in recvSnap.documents) {
+            val sender = doc.getString("senderUid")
+            if (!sender.isNullOrBlank()) uids.add(sender)
+        }
+        uids.distinct()
+    }.getOrDefault(emptyList())
+
     suspend fun getFriendsStats(uids: List<String>): List<PlayerStats> = getUsersStats(uids)
+
+    suspend fun getFriendsStatsForUser(currentUid: String): List<PlayerStats> {
+        val acceptedUids = getAcceptedFriendUids(currentUid)
+        return getUsersStats(acceptedUids)
+    }
 
     suspend fun getUsersStats(uids: List<String>): List<PlayerStats> {
         if (uids.isEmpty()) return emptyList()
