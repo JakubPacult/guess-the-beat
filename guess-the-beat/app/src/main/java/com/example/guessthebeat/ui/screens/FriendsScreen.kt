@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import com.example.guessthebeat.FriendRequest
 import com.example.guessthebeat.PlayerStats
 import com.example.guessthebeat.UserProfile
+import com.example.guessthebeat.data.firebase.DuelRepository
 import com.example.guessthebeat.data.firebase.FriendsRepository
 import com.example.guessthebeat.getAvatarDrawableRes
 import com.google.firebase.firestore.FirebaseFirestore
@@ -42,6 +43,7 @@ fun FriendsScreen(
 ) {
     val scope = rememberCoroutineScope()
     val friendsRepository = remember { FriendsRepository() }
+    val duelRepository = remember { DuelRepository() }
 
     var searchQuery by remember { mutableStateOf("") }
     var isLoading by remember { mutableStateOf(false) }
@@ -49,6 +51,7 @@ fun FriendsScreen(
     var successMessage by remember { mutableStateOf<String?>(null) }
 
     var friendsStats by remember { mutableStateOf<List<PlayerStats>>(emptyList()) }
+    var friendRecords by remember { mutableStateOf<Map<String, Pair<Int, Int>>>(emptyMap()) }
     var incomingRequests by remember { mutableStateOf<List<FriendRequest>>(emptyList()) }
     var sentRequests by remember { mutableStateOf<List<FriendRequest>>(emptyList()) }
 
@@ -59,6 +62,9 @@ fun FriendsScreen(
         friendsStats = friendsRepository.getUsersStats(acceptedUids)
         incomingRequests = friendsRepository.getIncomingRequests(uid)
         sentRequests = friendsRepository.getSentRequests(uid)
+        if (acceptedUids.isNotEmpty()) {
+            friendRecords = duelRepository.getFriendMatchRecords(uid, acceptedUids)
+        }
         isLoading = false
     }
 
@@ -447,6 +453,13 @@ fun FriendsScreen(
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
+                                        val rec = friendRecords[friend.uid] ?: (0 to 0)
+                                        Text(
+                                            text = "Bilans gier: 🏆 ${rec.first} W  •  ❌ ${rec.second} P",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.secondary,
+                                            fontWeight = FontWeight.Bold
+                                        )
                                     }
                                 }
 

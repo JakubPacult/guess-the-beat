@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.guessthebeat.ui.screens.DuelScreen
 import com.example.guessthebeat.ui.screens.FriendsScreen
 import com.example.guessthebeat.ui.screens.MapScreen
 import com.example.guessthebeat.ui.theme.GuessTheBeatTheme
@@ -299,6 +300,17 @@ fun MainContainer(
                         userProfile = userProfile,
                         onNavigateToMap = {
                             viewModel.currentScreen = "map"
+                        }
+                    )
+                }
+
+                viewModel.currentScreen == "duel" -> {
+                    DuelScreen(
+                        currentUserId = currentUserId,
+                        userProfile = userProfile,
+                        musicPlayer = musicPlayer,
+                        onNavigateToFriends = {
+                            viewModel.currentScreen = "friends"
                         }
                     )
                 }
