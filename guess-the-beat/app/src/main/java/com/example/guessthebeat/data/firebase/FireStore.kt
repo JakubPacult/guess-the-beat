@@ -7,6 +7,7 @@ data class UserProfile(
     val email: String = "",
     val nickname: String = "Gracz",
     val avatarId: String = "default_beat",
+    val activeSessionId: String = "",
     val createdAt: Timestamp? = null,
     val friendUids: List<String> = emptyList()
 )

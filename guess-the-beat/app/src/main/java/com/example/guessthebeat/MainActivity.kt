@@ -15,9 +15,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.guessthebeat.ui.screens.DuelScreen
-import com.example.guessthebeat.ui.screens.FriendsScreen
-import com.example.guessthebeat.ui.screens.MapScreen
+import com.example.guessthebeat.ui.screens.auth.LoginScreen
+import com.example.guessthebeat.ui.screens.auth.ProfileStatsScreen
+import com.example.guessthebeat.ui.screens.duel.DuelScreen
+import com.example.guessthebeat.ui.screens.friends.FriendsScreen
+import com.example.guessthebeat.ui.screens.game.GameScreen
+import com.example.guessthebeat.ui.screens.map.MapScreen
+import com.example.guessthebeat.ui.screens.menu.MainMenuScreen
 import com.example.guessthebeat.ui.theme.GuessTheBeatTheme
 import com.example.guessthebeat.ui.theme.NeonBlue
 import kotlinx.coroutines.launch
@@ -80,6 +84,48 @@ fun MainContainer(
         playerStats = stats
     }
 
+    suspend fun registerNewSession(uid: String) {
+        val sessionId = java.util.UUID.randomUUID().toString()
+        saveLocalSession(context, uid, sessionId)
+        userRepository.updateSessionId(uid, sessionId)
+    }
+
+    var showSessionConflictDialog by remember { mutableStateOf(false) }
+
+    DisposableEffect(currentUserId) {
+        val uid = currentUserId
+        if (uid != null) {
+            val reg = userRepository.listenToSessionId(uid, context) {
+                showSessionConflictDialog = true
+            }
+            onDispose { reg.remove() }
+        } else {
+            onDispose {}
+        }
+    }
+
+    if (showSessionConflictDialog) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text("Zalogowano na innym urządzeniu") },
+            text = { Text("Twoje konto zostało zalogowane na innym urządzeniu. Zostałeś wylogowany z tej sesji.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showSessionConflictDialog = false
+                        authRepository.logout()
+                        currentUserId = null
+                        userProfile = null
+                        playerStats = null
+                        viewModel.currentScreen = "login"
+                    }
+                ) {
+                    Text("OK", fontWeight = FontWeight.Bold)
+                }
+            }
+        )
+    }
+
     LaunchedEffect(currentUserId) {
         val uid = currentUserId
         if (uid != null) {
@@ -124,7 +170,10 @@ fun MainContainer(
                                             biometricAuthManager.saveCredentials(email, password)
                                             currentUserId = authRepository.currentUserId
                                             currentUserEmail = authRepository.currentUserEmail
-                                            currentUserId?.let { refreshAccountData(it, currentUserEmail) }
+                                            currentUserId?.let {
+                                                refreshAccountData(it, currentUserEmail)
+                                                registerNewSession(it)
+                                            }
                                             viewModel.currentScreen = "menu"
                                         }
                                         .onFailure { e ->
@@ -153,6 +202,7 @@ fun MainContainer(
                                             currentUserEmail = authRepository.currentUserEmail
                                             currentUserId?.let { uid ->
                                                 refreshAccountData(uid, currentUserEmail)
+                                                registerNewSession(uid)
                                                 if (nickname.isNotBlank()) {
                                                     userRepository.updateIdentity(uid, nickname, userProfile?.avatarId ?: "default_beat")
                                                     refreshAccountData(uid, currentUserEmail)
@@ -183,7 +233,10 @@ fun MainContainer(
                                         .onSuccess {
                                             currentUserId = authRepository.currentUserId
                                             currentUserEmail = authRepository.currentUserEmail
-                                            currentUserId?.let { refreshAccountData(it, currentUserEmail) }
+                                            currentUserId?.let {
+                                                refreshAccountData(it, currentUserEmail)
+                                                registerNewSession(it)
+                                            }
                                             viewModel.currentScreen = "menu"
                                         }
                                         .onFailure { e ->
@@ -206,7 +259,10 @@ fun MainContainer(
                                                 if (authRepository.currentUserId != null) {
                                                     currentUserId = authRepository.currentUserId
                                                     currentUserEmail = authRepository.currentUserEmail
-                                                    currentUserId?.let { refreshAccountData(it, currentUserEmail) }
+                                                    currentUserId?.let {
+                                                        refreshAccountData(it, currentUserEmail)
+                                                        registerNewSession(it)
+                                                    }
                                                     viewModel.currentScreen = "menu"
                                                 } else {
                                                     val saved = biometricAuthManager.getSavedCredentials()
@@ -215,7 +271,10 @@ fun MainContainer(
                                                             .onSuccess {
                                                                 currentUserId = authRepository.currentUserId
                                                                 currentUserEmail = authRepository.currentUserEmail
-                                                                currentUserId?.let { refreshAccountData(it, currentUserEmail) }
+                                                                currentUserId?.let {
+                                                                    refreshAccountData(it, currentUserEmail)
+                                                                    registerNewSession(it)
+                                                                }
                                                                 viewModel.currentScreen = "menu"
                                                             }
                                                             .onFailure { e ->
@@ -283,13 +342,8 @@ fun MainContainer(
                     MapScreen(
                         currentUserId = currentUserId,
                         userProfile = userProfile,
-                        stats = playerStats,
-                        onRefreshStats = {
-                            currentUserId?.let { uid ->
-                                scope.launch {
-                                    refreshAccountData(uid, currentUserEmail)
-                                }
-                            }
+                        onBackToMenu = {
+                            viewModel.currentScreen = "menu"
                         }
                     )
                 }

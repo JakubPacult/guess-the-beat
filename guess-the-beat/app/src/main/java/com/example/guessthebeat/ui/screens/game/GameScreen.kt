@@ -1,4 +1,4 @@
-package com.example.guessthebeat
+package com.example.guessthebeat.ui.screens.game
 
 import android.content.Context
 import android.hardware.SensorManager
@@ -41,6 +41,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.guessthebeat.FavoritesManager
+import com.example.guessthebeat.FlipDetector
+import com.example.guessthebeat.GameViewModel
+import com.example.guessthebeat.MusicPlayer
+
 @Composable
 fun GameScreen(
     musicPlayer: MusicPlayer,
@@ -445,7 +450,6 @@ fun GameScreen(
                 }
 
                 // --- WYSZUKIWARKA ORAZ PRZYCISK SKIP OBOK NIEJ ---
-                // --- WYSZUKIWARKA ORAZ PRZYCISK SKIP ETAPU OBOK NIEJ ---
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -454,7 +458,6 @@ fun GameScreen(
                     OutlinedTextField(
                         value = viewModel.userGuess,
                         onValueChange = { viewModel.updateGuess(it, musicPlayer) },
-                        // Używamy placeholder zamiast label, żeby pole miało stabilną, równą wysokość bez wystającej etykiety
                         placeholder = { Text("Wpisz tytuł piosenki") },
                         singleLine = true,
                         shape = RoundedCornerShape(16.dp),

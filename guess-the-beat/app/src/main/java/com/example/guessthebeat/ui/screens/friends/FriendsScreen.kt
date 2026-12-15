@@ -1,4 +1,4 @@
-package com.example.guessthebeat.ui.screens
+package com.example.guessthebeat.ui.screens.friends
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -31,8 +31,6 @@ import com.example.guessthebeat.UserProfile
 import com.example.guessthebeat.data.firebase.DuelRepository
 import com.example.guessthebeat.data.firebase.FriendsRepository
 import com.example.guessthebeat.getAvatarDrawableRes
-import com.google.firebase.firestore.FirebaseFirestore
-import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.launch
 
 @Composable
@@ -114,7 +112,6 @@ fun FriendsScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Pole wyszukiwania i wysyłania zaproszenia
         OutlinedTextField(
             value = searchQuery,
             onValueChange = { searchQuery = it },
@@ -207,7 +204,6 @@ fun FriendsScreen(
                     .weight(1f),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                // SEKCJA 1: OTRZYMANE ZAPROSZENIA
                 if (incomingRequests.isNotEmpty()) {
                     item {
                         Text(
@@ -297,7 +293,6 @@ fun FriendsScreen(
                     }
                 }
 
-                // SEKCJA 2: WYSŁANE ZAPROSZENIA
                 if (sentRequests.isNotEmpty()) {
                     item {
                         Spacer(modifier = Modifier.height(4.dp))
@@ -373,7 +368,6 @@ fun FriendsScreen(
                     }
                 }
 
-                // SEKCJA 3: ZAAKCEPTOWANI ZNAJOMI
                 item {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(

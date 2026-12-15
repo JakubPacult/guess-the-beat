@@ -1,4 +1,4 @@
-package com.example.guessthebeat
+package com.example.guessthebeat.ui.screens.auth
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -9,7 +9,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -20,6 +19,12 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.example.guessthebeat.AvatarSelectorRow
+import com.example.guessthebeat.PlayerStats
+import com.example.guessthebeat.PlayerStatsCard
+import com.example.guessthebeat.UserProfile
+import com.example.guessthebeat.avatarLabel
+import com.example.guessthebeat.getAvatarDrawableRes
 import java.io.File
 
 @Composable

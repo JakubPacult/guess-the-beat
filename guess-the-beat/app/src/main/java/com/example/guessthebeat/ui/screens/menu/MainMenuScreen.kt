@@ -1,4 +1,4 @@
-package com.example.guessthebeat
+package com.example.guessthebeat.ui.screens.menu
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -22,6 +22,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.guessthebeat.GameViewModel
+import com.example.guessthebeat.MusicPlayer
+import com.example.guessthebeat.UserProfile
 
 @Composable
 fun MainMenuScreen(
@@ -45,7 +48,7 @@ fun MainMenuScreen(
     ) {
         if (currentUserId != null) {
             item {
-                Spacer(modifier = Modifier.height(30.dp)) // Większy padding od góry
+                Spacer(modifier = Modifier.height(30.dp))
                 val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
                 val greeting = if (hour in 5..17) "Dzień dobry" else "Dobry wieczór"
                 val nickname = userProfile?.nickname ?: "Gracz"
@@ -56,7 +59,7 @@ fun MainMenuScreen(
                         fontWeight = FontWeight.Bold
                     )
                 )
-                Spacer(modifier = Modifier.height(1.dp)) // Mniejszy padding od dołu (przy wyszukiwarce)
+                Spacer(modifier = Modifier.height(1.dp))
             }
         } else {
             item {
@@ -65,7 +68,6 @@ fun MainMenuScreen(
         }
 
         item {
-            // Pasek wyszukiwania playlist
             OutlinedTextField(
                 value = viewModel.searchQuery,
                 onValueChange = { viewModel.updateSearchQuery(it) },
@@ -193,7 +195,6 @@ fun MainMenuScreen(
                 }
             }
         } else {
-            // Slajd 4: Ulubione playlisty
             if (viewModel.favoritePlaylists.isNotEmpty()) {
                 item {
                     Text(
@@ -227,7 +228,6 @@ fun MainMenuScreen(
                 }
             }
 
-            // Slajd 1: Najpopularniejsze playlisty (tylko obrazy, brak nazw)
             if (viewModel.chartPlaylists.isNotEmpty()) {
                 item {
                     Text(
@@ -261,7 +261,6 @@ fun MainMenuScreen(
                 }
             }
 
-            // Slajd 2: Najpopularniejsi artyści (tylko obrazy, okrągłe, brak nazw)
             if (viewModel.chartArtists.isNotEmpty()) {
                 item {
                     Text(
@@ -295,7 +294,6 @@ fun MainMenuScreen(
                 }
             }
 
-            // Slajd 3: Najpopularniejsze albumy (tylko obrazy, brak nazw)
             if (viewModel.chartAlbums.isNotEmpty()) {
                 item {
                     Text(

@@ -118,6 +118,11 @@ class AuthRepository(
     }
 }
 
+fun saveLocalSession(context: Context, uid: String, sessionId: String) {
+    val prefs = context.getSharedPreferences("auth_session", Context.MODE_PRIVATE)
+    prefs.edit().putString("active_session_$uid", sessionId).apply()
+}
+
 class UserRepository(
     private val db: FirebaseFirestore = FirebaseFirestore.getInstance()
 ) {
@@ -159,6 +164,24 @@ class UserRepository(
         )
         userDoc(uid).set(shared, SetOptions.merge()).await()
         statsDoc(uid).set(shared, SetOptions.merge()).await()
+    }
+
+    suspend fun updateSessionId(uid: String, sessionId: String): Result<Unit> = runCatching {
+        userDoc(uid).set(mapOf("activeSessionId" to sessionId), SetOptions.merge()).await()
+    }
+
+    fun listenToSessionId(uid: String, context: Context, onSessionConflict: () -> Unit): com.google.firebase.firestore.ListenerRegistration {
+        val prefs = context.getSharedPreferences("auth_session", Context.MODE_PRIVATE)
+        val localSessionId = prefs.getString("active_session_$uid", null)
+
+        return userDoc(uid).addSnapshotListener { snap, _ ->
+            if (snap != null && snap.exists()) {
+                val remoteSessionId = snap.getString("activeSessionId")
+                if (!remoteSessionId.isNullOrBlank() && !localSessionId.isNullOrBlank() && remoteSessionId != localSessionId) {
+                    onSessionConflict()
+                }
+            }
+        }
     }
 }
 

@@ -1,4 +1,4 @@
-package com.example.guessthebeat
+package com.example.guessthebeat.ui.screens.auth
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -16,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.guessthebeat.R
 
 @Composable
 fun LoginScreen(
@@ -85,7 +86,6 @@ fun LoginScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    // Tab Row to switch between Login and Register with top rounded corners
                     PrimaryTabRow(
                         selectedTabIndex = selectedTab,
                         modifier = Modifier
@@ -105,7 +105,6 @@ fun LoginScreen(
                     }
 
                     if (selectedTab == 0) {
-                        // --- LOGIN FORM ---
                         OutlinedTextField(
                             value = loginEmail,
                             onValueChange = { loginEmail = it },
@@ -169,7 +168,6 @@ fun LoginScreen(
                             }
                         }
                     } else {
-                        // --- REGISTER FORM ---
                         OutlinedTextField(
                             value = registerEmail,
                             onValueChange = { registerEmail = it },
