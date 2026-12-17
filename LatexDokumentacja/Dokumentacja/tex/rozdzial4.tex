@@ -1,6 +1,6 @@
 \section{Implementacja}		%4
 
-\hspace{0.60cm}Niniejszy rozdział przedstawia szczegóły implementacyjne aplikacji mobilnej „Guess the Beat”. Omówiono w nim strukturę pakietu \texttt{com.example.guessthebeat}, zastosowane dziedziczenie, autentyczne fragmenty kodu źródłowego wszystkich kluczowych klas, repozytoriów chmurowych, modułów sprzętowych i widoków oraz przebieg zmian wdrożonych w trakcie prac projektowych.
+\hspace{0.60cm}Niniejszy rozdział przedstawia szczegóły implementacyjne aplikacji mobilnej „Guess the Beat”. Omówiono w nim strukturę pakietu \texttt{com.example.guessthebeat}, zastosowane dziedziczenie, autentyczne fragmenty kodu źródłowego wszystkich kluczowych klas, repozytoriów chmurowych, modułów sprzętowych, widoków (w tym nowego trybu wieloosobowego \textbf{Duel}) oraz przebieg zmian wdrożonych w trakcie prac projektowych.
 
 \subsection{Struktura plików źródłowych i ich odpowiedzialność}
 
@@ -9,11 +9,16 @@
     \item \textbf{\texttt{MainActivity.kt}} – punkt wejścia aplikacji. Dziedziczy po \texttt{FragmentActivity}, konfiguruje ciemny motyw z neonowym gradientem (\texttt{NeonBlue}), zarządza cyklem życia odtwarzacza audio oraz spina nawigację między ekranami za pomocą komponentu \texttt{Scaffold}.
     \item \textbf{\texttt{viewmodel/GameViewModel.kt}} – główny kontroler stanu aplikacji. Przechowuje aktualny wynik punktowy, numer rundy, listy przebojów (\textit{Charts}), historię błędnych odpowiedzi, zarządza oknem potwierdzenia wyjścia z gry oraz komunikacją z warstwą sieciową.
     \item \textbf{\texttt{data/firebase/FirebaseRepositories.kt}} – warstwa integracji z usługami chmurowymi Google. Zawiera model statystyk \texttt{PlayerStats}, klasę \texttt{AuthRepository} (obsługującą logowanie e-mailem, rejestrację oraz logowanie przez konto Google) oraz klasę \texttt{StatsRepository} (zapisującą i odczytującą wyniki gracza w bazie Cloud Firestore).
+    \item \textbf{\texttt{data/firebase/DuelRepository.kt}} – repozytorium zarządzające tworzeniem, synchronizacją i aktualizacją stanu meczów wieloosobowych (\texttt{DuelMatch}) oraz historii rund (\texttt{DuelRoundHistory}) w bazie Firestore.
     \item \textbf{\texttt{data/remote/DeezerAPI.kt}} – warstwa sieciowa i multimedialna. Zawiera modele danych (\texttt{SongSuggestion}, \texttt{ChartItem}) oraz klasę \texttt{MusicPlayer}, odpowiedzialną za zapytania HTTP do API Deezer i sterowanie obiektem \texttt{MediaPlayer}.
     \item \textbf{\texttt{sensors/BiometricAuthManager.kt}} – moduł bezpieczeństwa zarządzający dostępnością czujników biometrycznych urządzenia, bezpiecznym przechowywaniem poświadczeń w \texttt{SharedPreferences} oraz wyświetlaniem systemowego okna \texttt{BiometricPrompt}.
     \item \textbf{\texttt{sensors/FlipDetector.kt}} – moduł sprzętowy implementujący interfejs \texttt{SensorEventListener}, odpowiedzialny za detekcję obrotu smartfona ekranem do dołu za pomocą akcelerometru.
     \item \textbf{\texttt{ui/screens/MainMenuScreen.kt}} – deklaratywny widok menu głównego, zawierający wyszukiwarkę playlist, polecane kategorie muzyczne oraz karuzele aktualnych list przebojów (\textit{Top Playlisty, Artyści, Albumy}).
-    \item \textbf{\texttt{ui/screens/GameScreen.kt}} – deklaratywny widok rozgrywki, obsługujący stany rundy, pasek postępu prób, listę podpowiedzi, ekran podsumowania sesji oraz dialog potwierdzenia opuszczenia trwającej gry.
+    \item \textbf{\texttt{ui/screens/GameScreen.kt}} – deklaratywny widok rozgrywki solo, obsługujący stany rundy, pasek postępu prób, listę podpowiedzi, ekran podsumowania sesji oraz dialog potwierdzenia opuszczenia trwającej gry.
+    \item \textbf{\texttt{ui/screens/duel/DuelScreen.kt}} – główny kontroler widoku trybu Pojedynku, synchronizujący stany meczu, czas rundy oraz przejścia pomiędzy fazami lobby, rozgrywki i podsumowania.
+    \item \textbf{\texttt{ui/screens/duel/DuelLobbyContent.kt}} – widok lobby pojedynku umożliwiający przeglądanie zaproszeń, aktywnych meczów, wybór playlisty i liczby rund przez Hosta oraz oznaczanie gotowości.
+    \item \textbf{\texttt{ui/screens/duel/DuelGameContent.kt}} – interfejs rozgrywki wieloosobowej z dynamiczną pulą punktów, awatarami graczy, wyszukiwarką podpowiedzi oraz widokiem ujawnienia wyniku rundy (\texttt{reveal}).
+    \item \textbf{\texttt{ui/screens/duel/DuelSummaryContent.kt}} – ekran końcowy pojedynku prezentujący zwycięzcę, wynik punktowy obu graczy oraz rozwijaną historię poszczególnych rund.
     \item \textbf{\texttt{ui/screens/LoginScreen.kt}} – deklaratywny ekran uwierzytelniania, umożliwiający logowanie, rejestrację konta, logowanie przez Google oraz wywołanie autoryzacji biometrycznej.
     \item \textbf{\texttt{ui/components/BottomNavBar.kt}} – dolny pasek nawigacyjny umożliwiający przełączanie się między ekranem menu głównego a panelem konta gracza.
 \end{itemize}
@@ -401,7 +406,7 @@ class BiometricAuthManager(private val context: Context) {
 }
 \end{lstlisting}
 
-\hspace{0.60cm}Klasa \texttt{BiometricAuthManager} (Listing~\ref{lst:biometric_manager}) najpierw weryfikuje za pomocą metody \texttt{isBiometricAvailable()}, czy urządzenie posiada skonfigurowany czujnik biometryczny lub blokadę ekranu. Wywołanie \texttt{showBiometricPrompt} otwiera natywne okno systemowe Androida i po pozytywnej weryfikacji tożsamości (\texttt{onAuthenticationSucceeded}) przekazuje sterowanie do funkcji zwrotnej \texttt{onSuccess}, umożliwiając automatyczne odczytanie poświadczeń z \texttt{SharedPreferences} i zalogowanie gracza do Firebase.
+\hspace{0.60cm}Klasa \texttt{BiometricAuthManager} (Listing~\ref{lst:biometric_manager}) najpierw weryfikuje za pomocą metody \texttt{isBiometricAvailable()}, czy urządzenie posiada skonfigurowany czujnik biometryczny lub blokadę ekranu. Wywołanie \texttt{showBiometricPrompt} otwiera natywne okno systemowe Androida (Rysunek~\ref{rys:biometria_prompt}) i po pozytywnej weryfikacji tożsamości (\texttt{onAuthenticationSucceeded}) przekazuje sterowanie do funkcji zwrotnej \texttt{onSuccess}, umożliwiając automatyczne odczytanie poświadczeń z \texttt{SharedPreferences} i zalogowanie gracza do Firebase.
 
 \begin{lstlisting}[language=Kotlin, caption={Implementacja detektora obrotu urządzenia w pliku FlipDetector.kt}, label={lst:flip_detector}]
 class FlipDetector(
@@ -594,7 +599,7 @@ fun LoginScreen(
 }
 \end{lstlisting}
 
-\hspace{0.60cm}Widok \texttt{LoginScreen} (Listing~\ref{lst:login_screen}) jest całkowicie bezstanowy w zakresie logiki biznesowej (wzorzec \textit{State Hoisting}) – przechowuje jedynie lokalny stan pól formularza (\texttt{email}, \texttt{password}), natomiast wszystkie zdarzenia deleguje do funkcji zwrotnych przekazanych z \texttt{MainContainer}. Pole hasła maskuje wprowadzane znaki za pomocą \texttt{PasswordVisualTransformation()}, przycisk rejestracji aktywuje się dopiero po wpisaniu minimum $6$ znaków, a przycisk logowania biometrycznego jest renderowany warunkowo wyłącznie na urządzeniach wspierających tę technologię (\texttt{isBiometricAvailable}).
+\hspace{0.60cm}Widok \texttt{LoginScreen} (Listing~\ref{lst:login_screen}, Rysunek~\ref{rys:ekran_logowania}) jest całkowicie bezstanowy w zakresie logiki biznesowej (wzorzec \textit{State Hoisting}) – przechowuje jedynie lokalny stan pól formularza (\texttt{email}, \texttt{password}), natomiast wszystkie zdarzenia deleguje do funkcji zwrotnych przekazanych z \texttt{MainContainer}. Pole hasła maskuje wprowadzane znaki za pomocą \texttt{PasswordVisualTransformation()}, przycisk rejestracji aktywuje się dopiero po wpisaniu minimum $6$ znaków, a przycisk logowania biometrycznego jest renderowany warunkowo wyłącznie na urządzeniach wspierających tę technologię (\texttt{isBiometricAvailable}).
 
 \begin{lstlisting}[language=Kotlin, caption={Implementacja wyszukiwarki i listy playlist w pliku MainMenuScreen.kt}, label={lst:main_menu_screen}]
 @Composable
@@ -678,11 +683,11 @@ fun MainMenuScreen(
 
 \subsection{Implementacja warstwy sieciowej i audio (DeezerAPI.kt)}
 
-\hspace{0.60cm}Poniższy listing przedstawia implementację klasy \texttt{MusicPlayer}, w szczególności asynchroniczne ładowanie i odtwarzanie próbki utworu z wykorzystaniem \texttt{prepareAsync()} oraz obsługę limitu czasu odtwarzania za pomocą obiektu \texttt{Handler}:
+\hspace{0.60cm}Poniższy listing (Listing~\ref{lst:deezer_api_real}) przedstawia implementację klasy \texttt{MusicPlayer}, w szczególności asynchroniczne ładowanie i odtwarzanie próbki utworu z wykorzystaniem \texttt{prepareAsync()} oraz obsługę limitu czasu odtwarzania za pomocą obiektu \texttt{Handler}. W celu obsługi nowszych utworów (wydanych po 2021--2022 roku), identyfikator utworu \texttt{trackId} oraz pole \texttt{id} w strukturze \texttt{SongSuggestion} zostały zmienione z 32-bitowego typu \texttt{Int} na 64-bitowy typ \texttt{Long}.
 
 \begin{lstlisting}[language=Kotlin, caption={Implementacja odtwarzania próbek i komunikacji z Deezer API w pliku DeezerAPI.kt}, label={lst:deezer_api_real}]
 data class SongSuggestion(
-    val id: Int,
+    val id: Long,
     val title: String,
     val artist: String
 )
@@ -692,7 +697,7 @@ class MusicPlayer {
     private val handler = Handler(Looper.getMainLooper())
 
     suspend fun loadAndPlaySong(
-        trackId: Int,
+        trackId: Long,
         durationMillis: Long,
         onSongFinished: () -> Unit,
         onNetworkError: () -> Unit
@@ -852,9 +857,9 @@ class GameViewModel : ViewModel() {
 }
 \end{lstlisting}
 
-\hspace{0.60cm}Kod na Listingu~\ref{lst:game_viewmodel_real} implementuje system nagradzania gracza za szybkie rozpoznanie utworu: na podstawie indeksu bieżącej próby (\texttt{6 - attemptsLeft}) metoda \texttt{checkAnswer} pobiera z tablicy \texttt{attemptScores} odpowiednią liczbę punktów (od $5000$ pkt w pierwszej próbie do $500$ pkt w szóstej). Metoda \texttt{skipCurrentAttempt} odpowiada zarówno za przycisk pominięcia etapu na ekranie, jak i za gest odwrócenia telefonu wykrywany przez \texttt{FlipDetector}. Dodatkowo metoda \texttt{requestExit} chroni gracza przed przypadkową utratą postępu – jeżeli użytkownik kliknie przycisk na dolnym pasku nawigacyjnym w trakcie aktywnej rozgrywki, system wstrzymuje przejście i wyświetla okno dialogowe potwierdzenia (\texttt{showExitConfirmation = true}).
+\hspace{0.60cm}Kod na Listingu~\ref{lst:game_viewmodel_real} implementuje system nagradzania gracza za szybkie rozpoznanie utworu: na podstawie indeksu bieżącej próby (\texttt{6 - attemptsLeft}) metoda \texttt{checkAnswer} pobiera z tablicy \texttt{attemptScores} odpowiednią liczbę punktów (od $5000$ pkt w pierwszej próbie do $500$ pkt w szóstej). Metoda \texttt{skipCurrentAttempt} odpowiada zarówno za przycisk pominięcia etapu na ekranie, jak i za gest odwrócenia telefonu wykrywany przez \texttt{FlipDetector}. Dodatkowo metoda \texttt{requestExit} chroni gracza przed przypadkową utratą postępu – jeżeli użytkownik kliknie przycisk na dolnym pasku nawigacyjnym w trakcie aktywnej rozgrywki, system wstrzymuje przejście i wyświetla okno dialogowe potwierdzenia (\texttt{showExitConfirmation = true}, Rysunek~\ref{rys:dialog_wyjscia}).
 
-\subsection{Implementacja interfejsu rozgrywki (GameScreen.kt)}
+\subsection{Implementacja interfejsu rozgrywki solo (GameScreen.kt)}
 
 \hspace{0.60cm}Ekran rozgrywki w pliku \texttt{GameScreen.kt} dynamicznie dostosowuje wyświetlane komponenty do aktualnego etapu rundy. Istotnym elementem implementacji jest ograniczenie maksymalnej wysokości karty z podpowiedziami wyszukiwarki za pomocą modyfikatora \texttt{.heightIn(max = 180.dp)} połączonego z pionowym przewijaniem (\texttt{verticalScroll}), co zapobiega rozpychaniu ekranu po wysunięciu klawiatury systemowej.
 
@@ -909,15 +914,84 @@ if (viewModel.showSuggestions && viewModel.songSuggestions.isNotEmpty()) {
 	\end{center}
 \end{figure}
 
+\subsection{Implementacja trybu wieloosobowego Pojedynek (Duel)}
+
+\hspace{0.60cm}Nowy tryb rozgrywki wieloosobowej \textbf{Duel} został podzielony na cztery dedykowane pliki w pakiecie \texttt{ui/screens/duel}: \texttt{DuelScreen.kt} (kontroler stanu i synchronizacji z bazą Firestore), \texttt{DuelLobbyContent.kt} (obsługa zaproszeń i konfiguracji meczu), \texttt{DuelGameContent.kt} (rozgrywka w czasie rzeczywistym) oraz \texttt{DuelSummaryContent.kt} (ekran wyników i historii rund).
+
+\begin{lstlisting}[language=Kotlin, caption={Synchronizacja czasu rundy i przejść między fazami w pliku DuelScreen.kt}, label={lst:duel_screen}]
+val localElapsedRoundMs = (currentTimeMs - roundStartLocalMs).coerceIn(0L, 15000L)
+val currentPointsPool = maxOf(0, 5000 - ((localElapsedRoundMs * 5000) / 15000L).toInt())
+val roundTimeProgress = (1.0f - (localElapsedRoundMs.toFloat() / 15000f)).coerceIn(0f, 1f)
+
+LaunchedEffect(matchStatus, phase, currentRound) {
+    if (matchStatus == "playing" && phase == "guess" && trackIds.isNotEmpty() && currentRound in trackIds.indices) {
+        val trackId = trackIds[currentRound]
+        val res = musicPlayer.loadAndPlaySong(
+            trackId = trackId,
+            durationMillis = 15000L,
+            onSongFinished = { musicPlayer.stop() },
+            onNetworkError = { musicPlayer.stop() }
+        )
+        if (res != null) {
+            currentSongTitle = res.first
+            currentSongArtist = res.second
+            currentCoverUrl = res.third
+        }
+    } else if (phase == "reveal" || matchStatus == "finished") {
+        musicPlayer.stop()
+    }
+}
+
+LaunchedEffect(matchStatus, phase, currentRound, players, localElapsedRoundMs) {
+    if (isHost && matchStatus == "playing" && phase == "guess") {
+        val hostAnswered = (hostPlayer?.answeredRound ?: -1) >= currentRound
+        val guestAnswered = (guestPlayer?.answeredRound ?: -1) >= currentRound
+        val timeExpired = localElapsedRoundMs >= 15000L
+
+        if ((hostAnswered && guestAnswered) || timeExpired) {
+            // Zapis historii rundy i przejście do fazy reveal (5 s)
+            duelRepository.addRoundHistory(activeMatch!!.id, historyItem)
+            duelRepository.updatePhase(activeMatch!!.id, "reveal", currentRound, 5000L)
+        }
+    }
+}
+\end{lstlisting}
+
+\hspace{0.60cm}Kod przedstawiony na Listingu~\ref{lst:duel_screen} odpowiada za płynną synchronizację obu urządzeń podczas pojedynku. W fazie \texttt{guess} dostępna pula punktów maleje liniowo od $5000$ do $0$ pkt w ciągu $15\text{ s}$. Gdy obaj gracze udzielą poprawnej odpowiedzi lub upłynie limit czasu, urządzenie Hosta zapisuje wynik do kolekcji historii (\texttt{addRoundHistory}) i przełącza dokument meczu w stan \texttt{reveal} na czas $5\text{ s}$, po czym automatycznie uruchamiana jest kolejna runda lub ekran końcowy.
+
+\begin{lstlisting}[language=Kotlin, caption={Obsługa odpowiedzi oraz weryfikacja w czasie rzeczywistym w pliku DuelGameContent.kt}, label={lst:duel_game}]
+OutlinedTextField(
+    value = userGuess,
+    onValueChange = { input ->
+        userGuess = input
+        if (input.length >= 2) {
+            scope.launch {
+                suggestions = musicPlayer.searchTracks(input)
+            }
+        } else {
+            suggestions = emptyList()
+        }
+    },
+    label = { Text("Wpisz tytuł lub wykonawcę...") },
+    singleLine = true,
+    enabled = !hasAnsweredCurrentRound,
+    modifier = Modifier.fillMaxWidth()
+)
+\end{lstlisting}
+
+\hspace{0.60cm}W komponencie \texttt{DuelGameContent} (Listing~\ref{lst:duel_game}) gracz otrzymuje dynamiczne podpowiedzi utworów z API Deezer już po wpisaniu dwóch znaków. W przeciwieństwie do trybu jednoosobowego, w pojedynku dozwolone jest oddawanie wielokrotnych strzałów aż do poprawnego trafienia lub upływu czasu rundy. Po wyborze właściwego utworu wywoływana jest metoda \texttt{duelRepository.submitAnswer(...)}, zapisująca w bazie Firestore aktualny wynik punktowy gracza. Z kolei komponent \texttt{DuelLobbyContent} umożliwia Hostowi konfigurację liczby rund (od $3$ do $10$) oraz wybór playlisty, a \texttt{DuelSummaryContent} wyświetla animowany ekran zwycięzcy wraz z rozwijaną tabelą historii rund.
+
 \subsection{Przebieg zmian i rozwoju aplikacji w ostatnich tygodniach}
 
 \hspace{0.60cm}W trakcie prac nad projektem architektura aplikacji przeszła szereg iteracyjnych ulepszeń:
 \begin{enumerate}
     \item \textbf{Integracja z usługami Firebase (Auth oraz Cloud Firestore):} Dodano pełną obsługę kont użytkowników (rejestrację i logowanie za pomocą adresu e-mail oraz hasła) oraz trwały zapis statystyk rozgrywki i rekordów punktowych w bazie dokumentowej Firestore.
     \item \textbf{Wdrożenie logowania Google oraz uwierzytelniania biometrycznego:} Zintegrowano systemowy mechanizm \texttt{CredentialManager} do logowania kontem Google oraz bibliotekę \texttt{BiometricPrompt}, umożliwiającą szybkie logowanie odciskiem palca lub skanem twarzy.
-    \item \textbf{Rozbudowa katalogu muzycznego o listy przebojów (\textit{Charts}) i system punktacji malejącej:} Rozszerzono integrację z Deezer API o automatyczne pobieranie topowych playlist, artystów i albumów, a także wdrożono gradację punktów ($5000$–$500$ pkt) premiującą jak najszybsze rozpoznanie utworu.
+    \item \textbf{Rozbudowa katalogu muzycznego o listy przebojów (\textit{Charts}) i system punktacji malejącej:} Rozszerzono integrację z Deezer API o automatyczne pobieranie topowych playlist, artystów i albumów, a także wdrożono gradację punktów ($5000$--$500$ pkt) premiującą jak najszybsze rozpoznanie utworu.
     \item \textbf{Uporządkowanie struktury pakietów i nawigacji:} Podzielono kod na warstwy funkcjonalne (\texttt{data/firebase}, \texttt{data/remote}, \texttt{sensors}, \texttt{ui/screens}, \texttt{ui/components}, \texttt{viewmodel}), wdrożono ciemny motyw z neonowymi akcentami (\texttt{NeonBlue}) oraz dodano okno potwierdzenia wyjścia chroniące przed przypadkowym przerwaniem gry.
+    \item \textbf{Implementacja trybu Duel oraz poprawki błędów:} Wdrożono wieloosobowy tryb Pojedynku (\texttt{DuelScreen}, \texttt{DuelLobbyContent}, \texttt{DuelGameContent}, \texttt{DuelSummaryContent}), naprawiono dwukierunkową widoczność zaproszonych znajomych oraz zmieniono typ identyfikatorów utworów Deezer z \texttt{Int} na \texttt{Long}, rozwiązując problem z odtwarzaniem piosenek wydanych po latach 2021--2022.
 \end{enumerate}
+
 \subsection{Implementacja paska nawigacji oraz zabezpieczenia przed utratą postępu}
 
 \hspace{0.60cm}Dolny pasek nawigacyjny zaimplementowany w pliku \texttt{BottomNavBar.kt} wykorzystuje gradientowe tło (\texttt{Brush.verticalGradient}) dopasowujące się dynamicznie do koloru tła motywu aplikacji oraz wcięć systemowych paska nawigacyjnego (\texttt{navigationBarsPadding()}). Aby zapobiec przypadkowemu przerwaniu aktywnej rozgrywki poprzez kliknięcie ikony menu głównego lub panelu logowania, każde przejście przechodzi przez metodę \texttt{viewModel.requestExit(destination)}. Jeżeli gracz ma wybraną playlistę i sesja nie dobiegła jeszcze końca, ustawiana jest flaga \texttt{showExitConfirmation = true}, co wywołuje systemowe okno dialogowe \texttt{AlertDialog} z prośbą o potwierdzenie decyzji.
@@ -992,7 +1066,7 @@ fun BottomNavBar(
 
 \subsection{Zarządzanie cyklem życia sensora oraz obsługa wyjątków sieciowych}
 
-\hspace{0.60cm}W celu optymalizacji zużycia energii oraz uniknięcia wycieków pamięci, nasłuchiwanie akcelerometru w pliku \texttt{GameScreen.kt} zostało powiązane z cyklem życia widoku kompozycyjnego za pomocą bloku \texttt{DisposableEffect(Unit)}. Instancja klasy \texttt{FlipDetector} jest rejestrowana wyłącznie w momencie wejścia na ekran rozgrywki, a w bloku \texttt{onDispose} następuje jej natychmiastowe wyrejestrowanie z usługi \texttt{SensorManager}.
+\hspace{0.60cm}W celu optymalizacji zużycia energii oraz uniknięcia wycieków pamięci, nasłuchiwanie akcelerometru w pliku \texttt{GameScreen.kt} zostało powiązane z cyklem życia widoku kompozycyjnego za pomocą bloku \texttt{DisposableEffect(Unit)} (Listing~\ref{lst:disposable_sensor}). Instancja klasy \texttt{FlipDetector} jest rejestrowana wyłącznie w momencie wejścia na ekran rozgrywki, a w bloku \texttt{onDispose} następuje jej natychmiastowe wyrejestrowanie z usługi \texttt{SensorManager}.
 
 \begin{lstlisting}[language=Kotlin, caption={Rejestracja i zwalnianie zasobów czujnika obrotu w pliku GameScreen.kt}, label={lst:disposable_sensor}]
 DisposableEffect(Unit) {
@@ -1042,6 +1116,7 @@ DisposableEffect(Unit) {
 \end{lstlisting}
 
 \hspace{0.60cm}Zastosowany w pliku \texttt{AndroidManifest.xml} (Listing~\ref{lst:android_manifest}) atrybut \texttt{android:windowSoftInputMode="adjustResize"} wymusza automatyczne przeskalowanie obszaru roboczego aktywności \texttt{MainActivity} po wysunięciu klawiatury ekranowej, dzięki czemu pole tekstowe wyszukiwarki odpowiedzi oraz lista podpowiedzi utworów pozostają w pełni widoczne podczas pisania.
+
 \subsection{Implementacja modułu lokalizacji (LocationHelper.kt) oraz konfiguracji mapy}
 
 \hspace{0.60cm}W celu powiązania wyników rozgrywki z lokalizacją geograficzną gracza zaimplementowano pakiet \texttt{location} zawierający klasę \texttt{LocationHelper} oraz strukturę danych \texttt{UserLocationData}. Przed wykonaniem zapytania o bieżącą pozycję metoda \texttt{hasLocationPermission()} sprawdza stan uprawnień lokalizacji w czasie rzeczywistym, a w przypadku braku bieżącego odczytu GPS system awaryjnie pobiera ostatnią znaną pozycję z pamięci podręcznej (\texttt{fusedClient.lastLocation}).
@@ -1099,7 +1174,7 @@ class LocationHelper(private val context: Context) {
 
 \subsection{Implementacja lokalnego menedżera ulubionych playlist (FavoritesManager.kt)}
 
-\hspace{0.60cm}Klasa \texttt{FavoritesManager} odpowiada za trwałe przechowywanie listy ulubionych playlist użytkownika w pamięci urządzenia bez konieczności angażowania zewnętrznej bazy danych. Serializacja i deserializacja obiektów \texttt{DeezerPlaylist} realizowana jest przy użyciu natywnych klas \texttt{JSONArray} oraz \texttt{JSONObject}.
+\hspace{0.60cm}Klasa \texttt{FavoritesManager} (Listing~\ref{lst:favorites_manager}) odpowiada za trwałe przechowywanie listy ulubionych playlist użytkownika w pamięci urządzenia bez konieczności angażowania zewnętrznej bazy danych. Serializacja i deserializacja obiektów \texttt{DeezerPlaylist} realizowana jest przy użyciu natywnych klas \texttt{JSONArray} oraz \texttt{JSONObject}.
 
 \begin{lstlisting}[language=Kotlin, caption={Implementacja serializacji i przełączania ulubionych playlist w pliku FavoritesManager.kt}, label={lst:favorites_manager}]
 class FavoritesManager(context: Context) {
